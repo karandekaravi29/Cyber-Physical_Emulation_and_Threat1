@@ -1,0 +1,102 @@
+{% extends 'base.html' %}
+{% block title %}Analysis{% endblock %}
+{% block page_title %}<i class="fas fa-magnifying-glass-chart me-2" style="color:var(--primary)"></i>System Analysis{% endblock %}
+{% block content %}
+<div class="row g-3 mb-4">
+    <div class="col-md-4"><div class="stat-card blue"><div class="stat-icon blue"><i class="fas fa-list-check"></i></div><div class="stat-value">{{ total_scenarios }}</div><div class="stat-label">Total Scenarios</div></div></div>
+    <div class="col-md-4"><div class="stat-card purple"><div class="stat-icon purple"><i class="fas fa-chart-bar"></i></div><div class="stat-value">{{ total_results }}</div><div class="stat-label">Analysis Results</div></div></div>
+    <div class="col-md-4"><div class="stat-card orange"><div class="stat-icon orange"><i class="fas fa-shield-exclamation"></i></div><div class="stat-value">{{ avg_risk }}</div><div class="stat-label">Avg Risk Score</div></div></div>
+</div>
+
+{% if user.is_staff %}
+<div class="mb-4">
+    <a href="{% url 'analysis:run' %}" class="btn-cyber btn"><i class="fas fa-play me-2"></i>Run New Analysis</a>
+</div>
+{% endif %}
+
+<div class="row g-4 mb-4">
+    <div class="col-md-6">
+        <div class="card-cyber">
+            <div class="card-header"><i class="fas fa-chart-pie" style="color:var(--primary)"></i>Attack Severity Distribution</div>
+            <div class="card-body"><canvas id="severityChart" height="220"></canvas></div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card-cyber">
+            <div class="card-header"><i class="fas fa-chart-bar" style="color:var(--secondary)"></i>Attack Categories</div>
+            <div class="card-body"><canvas id="categoryChart" height="220"></canvas></div>
+        </div>
+    </div>
+</div>
+
+<div class="card-cyber mb-4">
+    <div class="card-header"><i class="fas fa-list" style="color:var(--accent)"></i>Analysis Results</div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+        <table class="table table-cyber mb-0">
+            <thead><tr><th>Name</th><th>Type</th><th>Scenario</th><th>Correlation</th><th>Risk Score</th><th>Pattern</th><th>Date</th></tr></thead>
+            <tbody>
+            {% for r in results %}
+            <tr>
+                <td><strong>{{ r.name }}</strong></td>
+                <td>{{ r.get_analysis_type_display }}</td>
+                <td>{{ r.scenario.name|default:"—" }}</td>
+                <td><span style="color:var(--primary)">{{ r.correlation_score }}</span></td>
+                <td>
+                    <span class="status-badge {% if r.risk_score > 7 %}status-danger{% elif r.risk_score > 4 %}status-warning{% else %}status-active{% endif %}">
+                        {{ r.risk_score }}
+                    </span>
+                </td>
+                <td style="color:var(--text-secondary);font-size:12px">{{ r.attack_pattern|truncatechars:40 }}</td>
+                <td>{{ r.created_at|date:"d M Y" }}</td>
+            </tr>
+            {% empty %}<tr><td colspan="7" class="text-center py-4" style="color:var(--text-muted)">No analysis results yet. Run an analysis to get started.</td></tr>{% endfor %}
+            </tbody>
+        </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+const severityData = {{ severity_data|safe }};
+const categoryData = {{ category_data|safe }};
+const chartDefaults = {
+    plugins: { legend: { labels: { color: '#94a3b8', font: { family: 'Exo 2' } } } }
+};
+
+new Chart(document.getElementById('severityChart'), {
+    type: 'doughnut',
+    data: {
+        labels: ['Low','Medium','High','Critical'],
+        datasets: [{
+            data: [severityData.low, severityData.medium, severityData.high, severityData.critical],
+            backgroundColor: ['#10b981','#f59e0b','#ff6b35','#ef4444'],
+            borderWidth: 0,
+        }]
+    },
+    options: { ...chartDefaults, cutout: '65%' }
+});
+
+new Chart(document.getElementById('categoryChart'), {
+    type: 'bar',
+    data: {
+        labels: Object.keys(categoryData),
+        datasets: [{
+            data: Object.values(categoryData),
+            backgroundColor: 'rgba(0,212,255,0.3)',
+            borderColor: '#00d4ff',
+            borderWidth: 1,
+            borderRadius: 4,
+        }]
+    },
+    options: {
+        ...chartDefaults,
+        scales: {
+            x: { ticks: { color: '#64748b', font: { size: 10 } }, grid: { color: '#1e2d4a' } },
+            y: { ticks: { color: '#64748b' }, grid: { color: '#1e2d4a' } }
+        }
+    }
+});
+</script>
+{% endblock %}

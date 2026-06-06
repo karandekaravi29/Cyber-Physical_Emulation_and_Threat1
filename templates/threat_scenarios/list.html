@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+{% block title %}Threat Scenarios{% endblock %}
+{% block page_title %}<i class="fas fa-skull-crossbones me-2" style="color:var(--danger)"></i>Threat Scenarios{% endblock %}
+{% block content %}
+<div class="row g-3 mb-4">
+    <div class="col-md-3"><div class="stat-card blue"><div class="stat-icon blue"><i class="fas fa-list"></i></div><div class="stat-value">{{ stats.total }}</div><div class="stat-label">Total Scenarios</div></div></div>
+    <div class="col-md-3"><div class="stat-card orange"><div class="stat-icon orange"><i class="fas fa-exclamation-triangle"></i></div><div class="stat-value">{{ stats.critical }}</div><div class="stat-label">Critical</div></div></div>
+    <div class="col-md-3"><div class="stat-card purple"><div class="stat-icon purple"><i class="fas fa-spinner"></i></div><div class="stat-value">{{ stats.running }}</div><div class="stat-label">Running</div></div></div>
+    <div class="col-md-3"><div class="stat-card green"><div class="stat-icon green"><i class="fas fa-check-circle"></i></div><div class="stat-value">{{ stats.completed }}</div><div class="stat-label">Completed</div></div></div>
+</div>
+
+{% if user.is_staff %}
+<div class="mb-4">
+    <a href="{% url 'threat_scenarios:add' %}" class="btn-cyber btn"><i class="fas fa-plus me-2"></i>Add Threat Scenario</a>
+</div>
+{% endif %}
+
+<div class="card-cyber">
+    <div class="card-header"><i class="fas fa-crosshairs" style="color:var(--danger)"></i>Attack Scenarios (MITRE ATT&CK)</div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+        <table class="table table-cyber mb-0">
+            <thead><tr><th>Name</th><th>MITRE ID</th><th>Category</th><th>Stage</th><th>Target</th><th>Severity</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody>
+            {% for s in scenarios %}
+            <tr>
+                <td><strong>{{ s.name }}</strong><br><small style="color:var(--text-muted)">{{ s.mitre_technique_name }}</small></td>
+                <td><span class="status-badge status-warning">{{ s.mitre_technique_id }}</span></td>
+                <td>{{ s.get_attack_category_display }}</td>
+                <td>{{ s.get_stage_type_display }}</td>
+                <td>{{ s.target_component }}</td>
+                <td>
+                    <span class="status-badge {% if s.severity == 'critical' %}status-danger{% elif s.severity == 'high' %}status-warning{% elif s.severity == 'medium' %}status-warning{% else %}status-inactive{% endif %}">
+                        {{ s.get_severity_display }}
+                    </span>
+                </td>
+                <td>
+                    <span class="status-badge {% if s.status == 'running' %}status-warning{% elif s.status == 'completed' %}status-active{% elif s.status == 'scheduled' %}status-inactive{% else %}status-inactive{% endif %}">
+                        {{ s.get_status_display }}
+                    </span>
+                </td>
+                <td>
+                    <a href="{% url 'threat_scenarios:detail' s.pk %}" class="btn btn-sm" style="background:rgba(124,58,237,0.15);color:var(--accent);border:1px solid var(--accent)"><i class="fas fa-eye"></i></a>
+                    {% if user.is_staff %}
+                    <a href="{% url 'threat_scenarios:edit' s.pk %}" class="btn btn-sm ms-1" style="background:rgba(0,212,255,0.15);color:var(--primary);border:1px solid var(--primary)"><i class="fas fa-edit"></i></a>
+                    <a href="{% url 'threat_scenarios:delete' s.pk %}" class="btn btn-sm ms-1" style="background:rgba(239,68,68,0.15);color:var(--danger);border:1px solid var(--danger)" onclick="return confirm('Delete?')"><i class="fas fa-trash"></i></a>
+                    {% endif %}
+                </td>
+            </tr>
+            {% empty %}<tr><td colspan="8" class="text-center py-4" style="color:var(--text-muted)"><i class="fas fa-inbox fa-2x mb-2 d-block"></i>No scenarios found</td></tr>{% endfor %}
+            </tbody>
+        </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

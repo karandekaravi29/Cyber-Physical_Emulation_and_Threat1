@@ -1,0 +1,106 @@
+{% extends 'base.html' %}
+{% block title %}Microgrid Configuration{% endblock %}
+{% block page_title %}<i class="fas fa-solar-panel me-2" style="color:var(--primary)"></i>Microgrid Configuration{% endblock %}
+{% block content %}
+{% if user.is_staff %}
+<div class="d-flex gap-2 mb-4 flex-wrap">
+    <a href="{% url 'microgrid_config:add_dg' %}" class="btn-cyber btn"><i class="fas fa-plus me-2"></i>Add Generator</a>
+    <a href="{% url 'microgrid_config:add_load' %}" class="btn btn-outline-cyber"><i class="fas fa-plus me-2"></i>Add Load</a>
+    <a href="{% url 'microgrid_config:add_controller' %}" class="btn btn-outline-cyber" style="color:var(--accent);border-color:var(--accent)"><i class="fas fa-plus me-2"></i>Add Controller</a>
+    <a href="{% url 'microgrid_config:add_config' %}" class="btn btn-outline-cyber" style="color:var(--warning);border-color:var(--warning)"><i class="fas fa-cog me-2"></i>New Config</a>
+</div>
+{% endif %}
+
+<!-- Generators -->
+<div class="card-cyber mb-4">
+    <div class="card-header"><i class="fas fa-bolt" style="color:var(--warning)"></i>Distributed Generators ({{ dgs.count }})</div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+        <table class="table table-cyber mb-0">
+            <thead><tr><th>Name</th><th>Type</th><th>Power (kW)</th><th>Voltage (V)</th><th>Frequency (Hz)</th><th>Location</th><th>Status</th>{% if user.is_staff %}<th>Actions</th>{% endif %}</tr></thead>
+            <tbody>
+            {% for dg in dgs %}
+            <tr>
+                <td><strong>{{ dg.name }}</strong></td>
+                <td>{{ dg.get_dg_type_display }}</td>
+                <td>{{ dg.rated_power_kw }}</td>
+                <td>{{ dg.voltage_v }}</td>
+                <td>{{ dg.frequency_hz }}</td>
+                <td>{{ dg.location }}</td>
+                <td><span class="status-badge {% if dg.status == 'active' %}status-active{% elif dg.status == 'fault' %}status-danger{% else %}status-inactive{% endif %}">{{ dg.get_status_display }}</span></td>
+                {% if user.is_staff %}
+                <td>
+                    <a href="{% url 'microgrid_config:edit_dg' dg.pk %}" class="btn btn-sm" style="background:rgba(0,212,255,0.15);color:var(--primary);border:1px solid var(--primary)"><i class="fas fa-edit"></i></a>
+                    <a href="{% url 'microgrid_config:delete_dg' dg.pk %}" class="btn btn-sm ms-1" style="background:rgba(239,68,68,0.15);color:var(--danger);border:1px solid var(--danger)" onclick="return confirm('Delete this generator?')"><i class="fas fa-trash"></i></a>
+                </td>
+                {% endif %}
+            </tr>
+            {% empty %}<tr><td colspan="8" class="text-center py-4" style="color:var(--text-muted)"><i class="fas fa-inbox fa-2x mb-2 d-block"></i>No generators configured</td></tr>{% endfor %}
+            </tbody>
+        </table>
+        </div>
+    </div>
+</div>
+
+<!-- Loads -->
+<div class="card-cyber mb-4">
+    <div class="card-header"><i class="fas fa-plug" style="color:var(--secondary)"></i>Loads ({{ loads.count }})</div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+        <table class="table table-cyber mb-0">
+            <thead><tr><th>Name</th><th>Type</th><th>Demand (kW)</th><th>Priority</th><th>Connected DG</th><th>Status</th>{% if user.is_staff %}<th>Actions</th>{% endif %}</tr></thead>
+            <tbody>
+            {% for load in loads %}
+            <tr>
+                <td><strong>{{ load.name }}</strong></td>
+                <td>{{ load.get_load_type_display }}</td>
+                <td>{{ load.power_demand_kw }}</td>
+                <td>{{ load.priority }}</td>
+                <td>{{ load.connected_dg.name|default:"—" }}</td>
+                <td><span class="status-badge {% if load.status == 'active' %}status-active{% else %}status-inactive{% endif %}">{{ load.get_status_display }}</span></td>
+                {% if user.is_staff %}
+                <td>
+                    <a href="{% url 'microgrid_config:edit_load' load.pk %}" class="btn btn-sm" style="background:rgba(0,212,255,0.15);color:var(--primary);border:1px solid var(--primary)"><i class="fas fa-edit"></i></a>
+                    <a href="{% url 'microgrid_config:delete_load' load.pk %}" class="btn btn-sm ms-1" style="background:rgba(239,68,68,0.15);color:var(--danger);border:1px solid var(--danger)" onclick="return confirm('Delete this load?')"><i class="fas fa-trash"></i></a>
+                </td>
+                {% endif %}
+            </tr>
+            {% empty %}<tr><td colspan="7" class="text-center py-4" style="color:var(--text-muted)"><i class="fas fa-inbox fa-2x mb-2 d-block"></i>No loads configured</td></tr>{% endfor %}
+            </tbody>
+        </table>
+        </div>
+    </div>
+</div>
+
+<!-- Controllers -->
+<div class="card-cyber mb-4">
+    <div class="card-header"><i class="fas fa-microchip" style="color:var(--accent)"></i>Controllers ({{ controllers.count }})</div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+        <table class="table table-cyber mb-0">
+            <thead><tr><th>Name</th><th>Type</th><th>Protocol</th><th>IP Address</th><th>Port</th><th>Voltage SP</th><th>Freq SP</th><th>Status</th>{% if user.is_staff %}<th>Actions</th>{% endif %}</tr></thead>
+            <tbody>
+            {% for ctrl in controllers %}
+            <tr>
+                <td><strong>{{ ctrl.name }}</strong></td>
+                <td>{{ ctrl.controller_type }}</td>
+                <td><span class="status-badge status-warning">{{ ctrl.get_protocol_display }}</span></td>
+                <td>{{ ctrl.ip_address }}</td>
+                <td>{{ ctrl.port }}</td>
+                <td>{{ ctrl.voltage_setpoint }} V</td>
+                <td>{{ ctrl.frequency_setpoint }} Hz</td>
+                <td><span class="status-badge {% if ctrl.is_active %}status-active{% else %}status-inactive{% endif %}">{% if ctrl.is_active %}Active{% else %}Inactive{% endif %}</span></td>
+                {% if user.is_staff %}
+                <td>
+                    <a href="{% url 'microgrid_config:edit_controller' ctrl.pk %}" class="btn btn-sm" style="background:rgba(0,212,255,0.15);color:var(--primary);border:1px solid var(--primary)"><i class="fas fa-edit"></i></a>
+                    <a href="{% url 'microgrid_config:delete_controller' ctrl.pk %}" class="btn btn-sm ms-1" style="background:rgba(239,68,68,0.15);color:var(--danger);border:1px solid var(--danger)" onclick="return confirm('Delete this controller?')"><i class="fas fa-trash"></i></a>
+                </td>
+                {% endif %}
+            </tr>
+            {% empty %}<tr><td colspan="9" class="text-center py-4" style="color:var(--text-muted)"><i class="fas fa-inbox fa-2x mb-2 d-block"></i>No controllers configured</td></tr>{% endfor %}
+            </tbody>
+        </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

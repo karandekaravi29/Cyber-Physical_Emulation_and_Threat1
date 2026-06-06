@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+{% block title %}Generate Report{% endblock %}
+{% block page_title %}<i class="fas fa-plus me-2" style="color:var(--primary)"></i>Generate Report{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+<div class="col-lg-7">
+<div class="card-cyber">
+    <div class="card-header"><i class="fas fa-file-shield" style="color:var(--primary)"></i>Report Configuration</div>
+    <div class="card-body">
+    <form method="post">
+        {% csrf_token %}
+        <div class="row g-3">
+            <div class="col-12">
+                <label class="form-label">Report Title</label>
+                <input type="text" name="title" class="form-control" placeholder="e.g. Q1 2024 Security Report" required>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label">Report Type</label>
+                <select name="report_type" class="form-select">
+                    <option value="security">Security Report</option>
+                    <option value="performance">Performance Report</option>
+                    <option value="attack">Attack Analysis Report</option>
+                    <option value="resilience">Resilience Report</option>
+                </select>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label">Format</label>
+                <select name="format" class="form-select">
+                    <option value="pdf">PDF</option>
+                    <option value="csv">CSV</option>
+                </select>
+            </div>
+        </div>
+        <div class="glow-line"></div>
+        <div class="section-label mb-3" style="font-size:11px;color:var(--text-muted);text-transform:uppercase;letter-spacing:1px">Include Sections</div>
+        <div class="row g-3">
+            <div class="col-md-4">
+                <div style="background:#0d1526;border:1px solid var(--border);border-radius:8px;padding:14px;display:flex;align-items:center;gap:10px">
+                    <input type="checkbox" name="include_attacks" id="inc_att" class="form-check-input" checked>
+                    <label for="inc_att" class="form-label mb-0"><i class="fas fa-skull-crossbones me-2" style="color:var(--danger)"></i>Attack Data</label>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div style="background:#0d1526;border:1px solid var(--border);border-radius:8px;padding:14px;display:flex;align-items:center;gap:10px">
+                    <input type="checkbox" name="include_monitoring" id="inc_mon" class="form-check-input" checked>
+                    <label for="inc_mon" class="form-label mb-0"><i class="fas fa-chart-line me-2" style="color:var(--primary)"></i>Monitoring</label>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div style="background:#0d1526;border:1px solid var(--border);border-radius:8px;padding:14px;display:flex;align-items:center;gap:10px">
+                    <input type="checkbox" name="include_analysis" id="inc_ana" class="form-check-input" checked>
+                    <label for="inc_ana" class="form-label mb-0"><i class="fas fa-magnifying-glass-chart me-2" style="color:var(--accent)"></i>Analysis</label>
+                </div>
+            </div>
+        </div>
+        <div class="glow-line"></div>
+        <div class="alert-cyber warning mb-3">
+            <i class="fas fa-triangle-exclamation"></i>
+            The report will be immediately downloaded after generation.
+        </div>
+        <div class="d-flex gap-2">
+            <button type="submit" class="btn-cyber btn"><i class="fas fa-download me-2"></i>Generate & Download</button>
+            <a href="{% url 'reports:index' %}" class="btn btn-outline-cyber"><i class="fas fa-arrow-left me-2"></i>Cancel</a>
+        </div>
+    </form>
+    </div>
+</div>
+</div>
+</div>
+{% endblock %}

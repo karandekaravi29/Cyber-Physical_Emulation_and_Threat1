@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+{% block title %}Attack Alerts{% endblock %}
+{% block page_title %}<i class="fas fa-bell me-2" style="color:var(--danger)"></i>Cyber Attack Alerts{% endblock %}
+{% block content %}
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="stat-card orange">
+            <div class="stat-icon orange"><i class="fas fa-bell"></i></div>
+            <div class="stat-value">{{ unresolved }}</div>
+            <div class="stat-label">Unresolved Alerts</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="stat-card purple">
+            <div class="stat-icon purple"><i class="fas fa-triangle-exclamation"></i></div>
+            <div class="stat-value">{{ critical }}</div>
+            <div class="stat-label">Critical Alerts</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="stat-card blue">
+            <div class="stat-icon blue"><i class="fas fa-list"></i></div>
+            <div class="stat-value">{{ alerts.count }}</div>
+            <div class="stat-label">Total Alerts</div>
+        </div>
+    </div>
+</div>
+
+<!-- Timeline -->
+<div class="card-cyber">
+    <div class="card-header">
+        <i class="fas fa-timeline pulse" style="color:var(--danger)"></i>Alert Timeline
+    </div>
+    <div class="card-body">
+        {% for a in alerts %}
+        <div style="display:flex;gap:16px;margin-bottom:20px;position:relative">
+            <div style="display:flex;flex-direction:column;align-items:center;width:32px;flex-shrink:0">
+                <div style="width:14px;height:14px;border-radius:50%;margin-top:3px;background:{% if a.severity == 'critical' %}var(--danger){% elif a.severity == 'warning' %}var(--warning){% else %}var(--text-muted){% endif %};flex-shrink:0"></div>
+                {% if not forloop.last %}
+                <div style="width:2px;flex:1;background:var(--border);margin-top:4px;min-height:30px"></div>
+                {% endif %}
+            </div>
+            <div style="flex:1;background:var(--card-bg);border:1px solid var(--border);border-radius:10px;padding:14px 16px">
+                <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px">
+                    <span style="font-weight:600;font-size:14px">{{ a.title }}</span>
+                    <span class="status-badge {% if a.severity == 'critical' %}status-danger{% elif a.severity == 'warning' %}status-warning{% else %}status-inactive{% endif %}">
+                        {{ a.get_severity_display }}
+                    </span>
+                    <span class="status-badge {% if a.is_resolved %}status-active{% else %}status-danger{% endif %} ms-auto">
+                        {% if a.is_resolved %}Resolved{% else %}Active{% endif %}
+                    </span>
+                </div>
+                <div style="font-size:13px;color:var(--text-secondary);margin-bottom:8px">{{ a.description }}</div>
+                <div style="display:flex;gap:16px;font-size:12px;color:var(--text-muted)">
+                    {% if a.source_ip %}<span><i class="fas fa-arrow-right me-1"></i>Source: {{ a.source_ip }}</span>{% endif %}
+                    {% if a.target_ip %}<span><i class="fas fa-bullseye me-1"></i>Target: {{ a.target_ip }}</span>{% endif %}
+                    <span><i class="fas fa-clock me-1"></i>{{ a.created_at|date:"d M Y, H:i:s" }}</span>
+                    {% if a.resolved_at %}<span><i class="fas fa-check me-1" style="color:var(--success)"></i>Resolved: {{ a.resolved_at|date:"d M Y, H:i" }}</span>{% endif %}
+                </div>
+                {% if user.is_staff and not a.is_resolved %}
+                <div class="mt-2">
+                    <a href="{% url 'security_mgmt:resolve_alert' a.pk %}" class="btn btn-sm" style="background:rgba(16,185,129,0.15);color:var(--success);border:1px solid var(--success)">
+                        <i class="fas fa-check me-1"></i>Resolve
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        {% empty %}
+        <div class="text-center py-4" style="color:var(--text-muted)">
+            <i class="fas fa-shield-check fa-3x mb-3 d-block" style="color:var(--success)"></i>
+            No alerts found. System appears secure.
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

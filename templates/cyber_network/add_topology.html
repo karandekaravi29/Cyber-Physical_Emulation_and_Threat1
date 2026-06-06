@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% block title %}{% if edit %}Edit{% else %}Add{% endif %} Network Topology{% endblock %}
+{% block page_title %}<i class="fas fa-project-diagram me-2" style="color:var(--primary)"></i>{% if edit %}Edit{% else %}Add{% endif %} Network Topology{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+<div class="col-lg-8">
+<div class="card-cyber">
+    <div class="card-header"><i class="fas fa-network-wired" style="color:var(--primary)"></i>Topology Configuration</div>
+    <div class="card-body">
+    <form method="post">
+        {% csrf_token %}
+        <div class="row g-3">
+            <div class="col-md-8"><label class="form-label">Topology Name</label>{{ form.name }}</div>
+            <div class="col-md-4"><label class="form-label">Topology Type</label>{{ form.topology_type }}</div>
+            <div class="col-12"><label class="form-label">Description</label>{{ form.description }}</div>
+            <div class="col-md-4"><label class="form-label">Protocol</label>{{ form.protocol }}</div>
+            <div class="col-md-4"><label class="form-label">Number of Nodes</label>{{ form.num_nodes }}</div>
+            <div class="col-md-4"><label class="form-label">Latency (ms)</label>{{ form.latency_ms }}</div>
+            <div class="col-md-4"><label class="form-label">Bandwidth (Mbps)</label>{{ form.bandwidth_mbps }}</div>
+            <div class="col-md-4"><label class="form-label">Packet Loss (%)</label>{{ form.packet_loss_percent }}</div>
+            <div class="col-md-4 d-flex align-items-center gap-2 mt-4">{{ form.is_active }}<label class="form-label mb-0">Active</label></div>
+        </div>
+        <div class="glow-line"></div>
+        <div class="d-flex gap-2">
+            <button type="submit" class="btn-cyber btn"><i class="fas fa-save me-2"></i>{% if edit %}Update{% else %}Create{% endif %} Topology</button>
+            <a href="{% url 'cyber_network:list' %}" class="btn btn-outline-cyber"><i class="fas fa-arrow-left me-2"></i>Cancel</a>
+        </div>
+    </form>
+    </div>
+</div>
+</div>
+</div>
+{% endblock %}

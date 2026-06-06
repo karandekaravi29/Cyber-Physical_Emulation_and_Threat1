@@ -1,0 +1,69 @@
+{% extends 'base.html' %}
+{% block title %}Cyber Network{% endblock %}
+{% block page_title %}<i class="fas fa-network-wired me-2" style="color:var(--primary)"></i>Cyber Network Simulation{% endblock %}
+{% block content %}
+{% if user.is_staff %}
+<div class="d-flex gap-2 mb-4">
+    <a href="{% url 'cyber_network:add_topology' %}" class="btn-cyber btn"><i class="fas fa-plus me-2"></i>Add Topology</a>
+    <a href="{% url 'cyber_network:add_simulation' %}" class="btn btn-outline-cyber"><i class="fas fa-play me-2"></i>Run Simulation</a>
+</div>
+{% endif %}
+<div class="card-cyber mb-4">
+    <div class="card-header"><i class="fas fa-project-diagram" style="color:var(--primary)"></i>Network Topologies</div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+        <table class="table table-cyber mb-0">
+            <thead><tr><th>Name</th><th>Protocol</th><th>Topology</th><th>Nodes</th><th>Latency</th><th>Bandwidth</th><th>Packet Loss</th><th>Status</th>{% if user.is_staff %}<th>Actions</th>{% endif %}</tr></thead>
+            <tbody>
+            {% for t in topologies %}
+            <tr>
+                <td><strong>{{ t.name }}</strong><br><small style="color:var(--text-muted)">{{ t.description|truncatechars:40 }}</small></td>
+                <td><span class="status-badge status-warning">{{ t.get_protocol_display }}</span></td>
+                <td>{{ t.get_topology_type_display }}</td>
+                <td>{{ t.num_nodes }}</td>
+                <td>{{ t.latency_ms }} ms</td>
+                <td>{{ t.bandwidth_mbps }} Mbps</td>
+                <td>{{ t.packet_loss_percent }}%</td>
+                <td><span class="status-badge {% if t.is_active %}status-active{% else %}status-inactive{% endif %}">{% if t.is_active %}Active{% else %}Inactive{% endif %}</span></td>
+                {% if user.is_staff %}
+                <td>
+                    <a href="{% url 'cyber_network:edit_topology' t.pk %}" class="btn btn-sm" style="background:rgba(0,212,255,0.15);color:var(--primary);border:1px solid var(--primary)"><i class="fas fa-edit"></i></a>
+                    <a href="{% url 'cyber_network:delete_topology' t.pk %}" class="btn btn-sm ms-1" style="background:rgba(239,68,68,0.15);color:var(--danger);border:1px solid var(--danger)" onclick="return confirm('Delete?')"><i class="fas fa-trash"></i></a>
+                </td>
+                {% endif %}
+            </tr>
+            {% empty %}<tr><td colspan="9" class="text-center py-4" style="color:var(--text-muted)">No topologies found</td></tr>{% endfor %}
+            </tbody>
+        </table>
+        </div>
+    </div>
+</div>
+
+<div class="card-cyber">
+    <div class="card-header"><i class="fas fa-wave-square" style="color:var(--secondary)"></i>Traffic Simulations</div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+        <table class="table table-cyber mb-0">
+            <thead><tr><th>Name</th><th>Topology</th><th>Type</th><th>Duration</th><th>Packets/sec</th><th>Status</th><th>Started</th></tr></thead>
+            <tbody>
+            {% for sim in simulations %}
+            <tr>
+                <td><strong>{{ sim.name }}</strong></td>
+                <td>{{ sim.topology.name }}</td>
+                <td>{{ sim.get_traffic_type_display }}</td>
+                <td>{{ sim.duration_seconds }}s</td>
+                <td>{{ sim.packets_per_second }}</td>
+                <td>
+                    <span class="status-badge {% if sim.status == 'completed' %}status-active{% elif sim.status == 'running' %}status-warning{% elif sim.status == 'failed' %}status-danger{% else %}status-inactive{% endif %}">
+                        {{ sim.get_status_display }}
+                    </span>
+                </td>
+                <td>{{ sim.started_at|date:"d M, H:i"|default:"—" }}</td>
+            </tr>
+            {% empty %}<tr><td colspan="7" class="text-center py-4" style="color:var(--text-muted)">No simulations run yet</td></tr>{% endfor %}
+            </tbody>
+        </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

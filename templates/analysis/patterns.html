@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+{% block title %}Attack Patterns{% endblock %}
+{% block page_title %}<i class="fas fa-diagram-project me-2" style="color:var(--accent)"></i>Attack Patterns & Dependencies{% endblock %}
+{% block content %}
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="card-cyber">
+            <div class="card-header"><i class="fas fa-spider" style="color:var(--accent)"></i>Known Attack Patterns</div>
+            <div class="card-body p-0">
+                <table class="table table-cyber mb-0">
+                    <thead><tr><th>Pattern</th><th>Code</th><th>Frequency</th><th>Avg Severity</th></tr></thead>
+                    <tbody>
+                    {% for p in patterns %}
+                    <tr>
+                        <td>
+                            <strong>{{ p.name }}</strong>
+                            <div style="font-size:11px;color:var(--text-muted)">{{ p.description|truncatechars:50 }}</div>
+                        </td>
+                        <td><span class="status-badge status-warning">{{ p.pattern_code }}</span></td>
+                        <td>{{ p.frequency }}</td>
+                        <td>
+                            <span class="status-badge {% if p.severity_avg > 7 %}status-danger{% elif p.severity_avg > 4 %}status-warning{% else %}status-active{% endif %}">
+                                {{ p.severity_avg }}
+                            </span>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="4" class="text-center py-4" style="color:var(--text-muted)">No patterns identified</td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-7">
+        <div class="card-cyber">
+            <div class="card-header"><i class="fas fa-list" style="color:var(--primary)"></i>Analysis Results with Dependencies</div>
+            <div class="card-body p-0">
+                <table class="table table-cyber mb-0">
+                    <thead><tr><th>Analysis</th><th>Pattern</th><th>Risk</th><th>Recommendations</th></tr></thead>
+                    <tbody>
+                    {% for r in results %}
+                    <tr>
+                        <td>
+                            <strong>{{ r.name }}</strong>
+                            <div style="font-size:11px;color:var(--text-muted)">{{ r.get_analysis_type_display }}</div>
+                        </td>
+                        <td style="font-size:12px;color:var(--text-secondary)">{{ r.attack_pattern|default:"—"|truncatechars:35 }}</td>
+                        <td>
+                            <span class="status-badge {% if r.risk_score > 7 %}status-danger{% elif r.risk_score > 4 %}status-warning{% else %}status-active{% endif %}">
+                                {{ r.risk_score }}
+                            </span>
+                        </td>
+                        <td style="font-size:12px;color:var(--text-muted)">{{ r.recommendations|truncatechars:60|default:"—" }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="4" class="text-center py-4" style="color:var(--text-muted)">No analysis results</td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="mt-3">
+    <a href="{% url 'analysis:index' %}" class="btn btn-outline-cyber"><i class="fas fa-arrow-left me-2"></i>Back to Analysis</a>
+</div>
+{% endblock %}

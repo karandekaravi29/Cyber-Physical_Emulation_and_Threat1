@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+{% block title %}New Microgrid Config{% endblock %}
+{% block page_title %}<i class="fas fa-cog me-2" style="color:var(--warning)"></i>New Microgrid Configuration{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+<div class="col-lg-9">
+<div class="card-cyber">
+    <div class="card-header"><i class="fas fa-cog" style="color:var(--warning)"></i>Configuration Parameters</div>
+    <div class="card-body">
+    <form method="post">
+        {% csrf_token %}
+        <div class="row g-3">
+            <div class="col-md-8"><label class="form-label">Configuration Name</label>{{ form.name }}</div>
+            <div class="col-md-4"><label class="form-label">Total Capacity (kW)</label>{{ form.total_capacity_kw }}</div>
+            <div class="col-12"><label class="form-label">Description</label>{{ form.description }}</div>
+            <div class="col-md-6"><label class="form-label">Nominal Voltage (V)</label>{{ form.nominal_voltage }}</div>
+            <div class="col-md-6"><label class="form-label">Nominal Frequency (Hz)</label>{{ form.nominal_frequency }}</div>
+        </div>
+        <div class="glow-line"></div>
+        <div class="row g-3">
+            <div class="col-md-4">
+                <label class="form-label">Generators</label>
+                <div style="background:#0d1526;border:1px solid var(--border);border-radius:8px;padding:12px;max-height:160px;overflow-y:auto">{{ form.generators }}</div>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Loads</label>
+                <div style="background:#0d1526;border:1px solid var(--border);border-radius:8px;padding:12px;max-height:160px;overflow-y:auto">{{ form.loads }}</div>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Controllers</label>
+                <div style="background:#0d1526;border:1px solid var(--border);border-radius:8px;padding:12px;max-height:160px;overflow-y:auto">{{ form.controllers }}</div>
+            </div>
+        </div>
+        <div class="glow-line"></div>
+        <div class="d-flex gap-2">
+            <button type="submit" class="btn-cyber btn"><i class="fas fa-save me-2"></i>Save Configuration</button>
+            <a href="{% url 'microgrid_config:list' %}" class="btn btn-outline-cyber"><i class="fas fa-arrow-left me-2"></i>Cancel</a>
+        </div>
+    </form>
+    </div>
+</div>
+</div>
+</div>
+{% endblock %}

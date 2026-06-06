@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+{% block title %}Add Device{% endblock %}
+{% block page_title %}<i class="fas fa-server me-2" style="color:var(--accent)"></i>Add Device{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+<div class="col-lg-8">
+<div class="card-cyber">
+    <div class="card-header"><i class="fas fa-server" style="color:var(--accent)"></i>Device Details</div>
+    <div class="card-body">
+    <form method="post">
+        {% csrf_token %}
+        <div class="row g-3">
+            <div class="col-md-6"><label class="form-label">Device Name</label>{{ form.device_name }}</div>
+            <div class="col-md-6"><label class="form-label">Device Type</label>{{ form.device_type }}</div>
+            <div class="col-md-4"><label class="form-label">IP Address</label>{{ form.ip_address }}</div>
+            <div class="col-md-4"><label class="form-label">Status</label>{{ form.status }}</div>
+            <div class="col-md-4"><label class="form-label">Uptime (hours)</label>{{ form.uptime_hours }}</div>
+            <div class="col-md-6"><label class="form-label">CPU Usage (%)</label>{{ form.cpu_usage }}</div>
+            <div class="col-md-6"><label class="form-label">Memory Usage (%)</label>{{ form.memory_usage }}</div>
+        </div>
+        <div class="glow-line"></div>
+        <div class="d-flex gap-2">
+            <button type="submit" class="btn-cyber btn"><i class="fas fa-save me-2"></i>Add Device</button>
+            <a href="{% url 'data_monitoring:list' %}" class="btn btn-outline-cyber"><i class="fas fa-arrow-left me-2"></i>Cancel</a>
+        </div>
+    </form>
+    </div>
+</div>
+</div>
+</div>
+{% endblock %}

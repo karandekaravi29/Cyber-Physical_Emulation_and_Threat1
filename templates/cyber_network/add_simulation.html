@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% block title %}Run Traffic Simulation{% endblock %}
+{% block page_title %}<i class="fas fa-play me-2" style="color:var(--secondary)"></i>Run Traffic Simulation{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+<div class="col-lg-7">
+<div class="card-cyber">
+    <div class="card-header"><i class="fas fa-wave-square" style="color:var(--secondary)"></i>Simulation Parameters</div>
+    <div class="card-body">
+    <form method="post">
+        {% csrf_token %}
+        <div class="row g-3">
+            <div class="col-md-8"><label class="form-label">Simulation Name</label>{{ form.name }}</div>
+            <div class="col-md-4"><label class="form-label">Traffic Type</label>{{ form.traffic_type }}</div>
+            <div class="col-12"><label class="form-label">Network Topology</label>{{ form.topology }}</div>
+            <div class="col-md-6"><label class="form-label">Duration (seconds)</label>{{ form.duration_seconds }}</div>
+            <div class="col-md-6"><label class="form-label">Packets per Second</label>{{ form.packets_per_second }}</div>
+        </div>
+        <div class="glow-line"></div>
+        <div class="d-flex gap-2">
+            <button type="submit" class="btn-cyber btn"><i class="fas fa-play me-2"></i>Start Simulation</button>
+            <a href="{% url 'cyber_network:list' %}" class="btn btn-outline-cyber"><i class="fas fa-arrow-left me-2"></i>Cancel</a>
+        </div>
+    </form>
+    </div>
+</div>
+</div>
+</div>
+{% endblock %}

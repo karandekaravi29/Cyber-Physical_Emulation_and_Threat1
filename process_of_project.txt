@@ -1,0 +1,948 @@
+================================================================================
+         CYBERSHIELD MICROGRID SECURITY PLATFORM
+         COMPLETE PROJECT PROCESS DOCUMENTATION
+================================================================================
+  Project Name : Cyber-Physical Emulation and Threat Analysis Platform
+  Framework    : Django 4.2.7 + MySQL + Bootstrap 5.3
+  Python       : 3.11.9
+  Platform     : Windows 10/11
+  Purpose      : Simulate, monitor, and analyze cyber attacks on microgrid systems
+================================================================================
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  PHASE 0 — PREREQUISITES (Install before starting)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  Software Required:
+  ──────────────────
+  1. Python 3.11.9
+     Download : https://www.python.org/downloads/release/python-3119/
+     During install check: "Add Python to PATH"
+
+  2. MySQL 8.x (Community Edition)
+     Download : https://dev.mysql.com/downloads/mysql/
+     Remember the root password you set during installation.
+
+  3. MySQL Workbench (optional but helpful)
+     Download : https://dev.mysql.com/downloads/workbench/
+
+  4. Git (optional)
+     Download : https://git-scm.com/
+
+  Verify Installations:
+  ─────────────────────
+  Open Command Prompt (cmd) and run:
+    python --version        → should show Python 3.11.9
+    mysql --version         → should show MySQL 8.x
+    pip --version           → should show pip 23.x
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  PHASE 1 — PROJECT SETUP (One-time setup)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  STEP 1.1 — Create project folder
+  ──────────────────────────────────
+  Open Command Prompt as Administrator:
+
+    mkdir G:\Projects\Cyber-Physical_Emulation_and_Threat
+    cd G:\Projects\Cyber-Physical_Emulation_and_Threat
+
+  STEP 1.2 — Create Virtual Environment
+  ───────────────────────────────────────
+    python -m venv venv
+
+  STEP 1.3 — Activate Virtual Environment
+  ─────────────────────────────────────────
+    venv\Scripts\activate
+
+  You should see (venv) at the start of your command prompt.
+
+  STEP 1.4 — Install All Required Python Packages
+  ─────────────────────────────────────────────────
+    pip install django==4.2.7
+    pip install mysqlclient==2.2.0
+    pip install pillow==10.1.0
+    pip install reportlab==4.0.7
+    pip install pandas==2.1.3
+    pip install numpy==1.26.2
+    pip install scikit-learn==1.3.2
+    pip install matplotlib==3.8.2
+    pip install seaborn==0.13.0
+    pip install django-crispy-forms==2.1
+    pip install crispy-bootstrap5==0.7
+    pip install django-extensions==3.2.3
+    pip install python-decouple==3.8
+    pip install whitenoise==6.6.0
+
+  OR install all at once:
+    pip install django==4.2.7 mysqlclient==2.2.0 pillow==10.1.0 reportlab==4.0.7 pandas==2.1.3 numpy==1.26.2 scikit-learn==1.3.2 matplotlib==3.8.2 seaborn==0.13.0 django-crispy-forms==2.1 crispy-bootstrap5==0.7 django-extensions==3.2.3 python-decouple==3.8 whitenoise==6.6.0
+
+  STEP 1.5 — Create Django Project
+  ──────────────────────────────────
+    django-admin startproject microgrid .
+
+  NOTE: The dot (.) at the end is important. It creates manage.py in
+        the current folder instead of a subfolder.
+
+  STEP 1.6 — Create All Django Apps
+  ───────────────────────────────────
+    python manage.py startapp accounts
+    python manage.py startapp microgrid_config
+    python manage.py startapp cyber_network
+    python manage.py startapp threat_scenarios
+    python manage.py startapp data_monitoring
+    python manage.py startapp analysis
+    python manage.py startapp security_mgmt
+    python manage.py startapp reports
+    python manage.py startapp dashboard
+
+  STEP 1.7 — Create Template and Static Folders
+  ───────────────────────────────────────────────
+    mkdir templates
+    mkdir templates\accounts
+    mkdir templates\microgrid_config
+    mkdir templates\cyber_network
+    mkdir templates\threat_scenarios
+    mkdir templates\data_monitoring
+    mkdir templates\analysis
+    mkdir templates\security_mgmt
+    mkdir templates\reports
+    mkdir templates\dashboard
+    mkdir static
+    mkdir media
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  PHASE 2 — DATABASE SETUP (MySQL Configuration)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  STEP 2.1 — Login to MySQL as Root
+  ───────────────────────────────────
+    mysql -u root -p
+    [Enter your MySQL root password]
+
+  STEP 2.2 — Run These SQL Commands Inside MySQL
+  ────────────────────────────────────────────────
+    DROP USER IF EXISTS 'microgrid_user'@'localhost';
+    CREATE USER 'microgrid_user'@'localhost' IDENTIFIED BY 'MicroGrid@2024';
+    CREATE DATABASE IF NOT EXISTS microgrid_db
+      CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+    GRANT ALL PRIVILEGES ON microgrid_db.* TO 'microgrid_user'@'localhost';
+    FLUSH PRIVILEGES;
+    EXIT;
+
+  STEP 2.3 — Verify Connection Works
+  ────────────────────────────────────
+    mysql -u microgrid_user -pMicroGrid@2024 microgrid_db
+
+  If it opens without error, type EXIT; to leave.
+
+  STEP 2.4 — Update settings.py with DB credentials
+  ────────────────────────────────────────────────────
+  Open microgrid\settings.py and set:
+
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.mysql',
+            'NAME': 'microgrid_db',
+            'USER': 'microgrid_user',
+            'PASSWORD': 'MicroGrid@2024',
+            'HOST': 'localhost',
+            'PORT': '3306',
+            'OPTIONS': {'charset': 'utf8mb4'},
+        }
+    }
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  PHASE 3 — CODE FILES (Copy all code into correct locations)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  Copy all Python and HTML files from the provided source code into
+  the matching file paths. Complete list of files needed:
+
+  PROJECT CONFIG:
+    microgrid\settings.py         ← main settings (DB, apps, templates)
+    microgrid\urls.py             ← root URL routing
+
+  APP FILES (repeat for each app):
+    <app_name>\models.py          ← database table definitions
+    <app_name>\views.py           ← page logic / request handlers
+    <app_name>\urls.py            ← URL patterns for the app
+    <app_name>\forms.py           ← form classes (most apps)
+    <app_name>\admin.py           ← admin panel registration
+
+  TEMPLATE FILES:
+    templates\base.html                           ← master layout
+    templates\accounts\login.html
+    templates\accounts\register.html
+    templates\accounts\manage_users.html
+    templates\microgrid_config\list.html
+    templates\microgrid_config\add_dg.html
+    templates\microgrid_config\add_load.html
+    templates\microgrid_config\add_controller.html
+    templates\microgrid_config\add_config.html
+    templates\cyber_network\list.html
+    templates\cyber_network\add_topology.html
+    templates\cyber_network\add_simulation.html
+    templates\threat_scenarios\list.html
+    templates\threat_scenarios\add_scenario.html
+    templates\threat_scenarios\detail.html
+    templates\threat_scenarios\history.html
+    templates\data_monitoring\list.html
+    templates\data_monitoring\add_reading.html
+    templates\data_monitoring\add_device.html
+    templates\analysis\index.html
+    templates\analysis\run.html
+    templates\analysis\patterns.html
+    templates\security_mgmt\index.html
+    templates\security_mgmt\add_ids.html
+    templates\security_mgmt\add_anomaly.html
+    templates\security_mgmt\add_redundancy.html
+    templates\security_mgmt\alerts.html
+    templates\reports\index.html
+    templates\reports\generate.html
+    templates\dashboard\index.html
+
+  ROOT FILES:
+    generate_data.py              ← sample data script
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  PHASE 4 — DATABASE MIGRATIONS (Create all tables)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  Make sure venv is active: venv\Scripts\activate
+
+  STEP 4.1 — Create migration files for each app
+  ─────────────────────────────────────────────────
+    python manage.py makemigrations accounts
+    python manage.py makemigrations microgrid_config
+    python manage.py makemigrations cyber_network
+    python manage.py makemigrations threat_scenarios
+    python manage.py makemigrations data_monitoring
+    python manage.py makemigrations analysis
+    python manage.py makemigrations security_mgmt
+    python manage.py makemigrations reports
+    python manage.py makemigrations dashboard
+
+  STEP 4.2 — Apply all migrations (create tables in MySQL)
+  ──────────────────────────────────────────────────────────
+    python manage.py migrate
+
+  Expected output: 30+ "OK" lines, one per migration.
+
+  STEP 4.3 — Verify tables were created
+  ───────────────────────────────────────
+  Login to MySQL and check:
+    mysql -u microgrid_user -pMicroGrid@2024 microgrid_db
+    SHOW TABLES;
+    EXIT;
+
+  You should see 20+ tables including:
+    accounts_userprofile
+    microgrid_config_distributedgenerator
+    microgrid_config_load
+    microgrid_config_controller
+    cyber_network_networktopology
+    cyber_network_networknode
+    cyber_network_trafficsimulation
+    threat_scenarios_threatscenario
+    threat_scenarios_attackevent
+    data_monitoring_sensorreading
+    data_monitoring_devicestatus
+    analysis_analysisresult
+    analysis_attackpattern
+    security_mgmt_idsrule
+    security_mgmt_anomalydetectionconfig
+    security_mgmt_redundancymechanism
+    security_mgmt_securityalert
+    reports_report
+    auth_user (Django built-in)
+    django_session (Django built-in)
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  PHASE 5 — POPULATE SAMPLE DATA
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  STEP 5.1 — Run the data generator script
+  ──────────────────────────────────────────
+    python generate_data.py
+
+  Expected output:
+    Creating admin user...
+      Admin: admin / Admin@123
+    Creating test user...
+      User: testuser / User@123
+    Creating Distributed Generators...
+    Creating Loads...
+    Creating Controllers...
+    Creating Network Topologies...
+    Creating Threat Scenarios...
+    Creating Sensor Readings (50 records)...
+    Creating Device Statuses...
+    Creating IDS Rules...
+    Creating Anomaly Detection Configs...
+    Creating Redundancy Mechanisms...
+    Creating Security Alerts...
+    Creating Analysis Results...
+    Creating Attack Events (history data)...
+    ✅ Database populated successfully!
+       Admin login: admin / Admin@123
+       User login:  testuser / User@123
+
+  STEP 5.2 — Collect static files
+  ─────────────────────────────────
+    python manage.py collectstatic --noinput
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  PHASE 6 — RUN THE PROJECT
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  STEP 6.1 — Start the development server
+  ─────────────────────────────────────────
+    python manage.py runserver
+
+  Expected output:
+    Watching for file changes with StatReloader
+    Performing system checks...
+    System check identified no issues (0 silenced).
+    Django version 4.2.7, using settings 'microgrid.settings'
+    Starting development server at http://127.0.0.1:8000/
+    Quit the server with CTRL-BREAK.
+
+  STEP 6.2 — Open in browser
+  ────────────────────────────
+    URL : http://127.0.0.1:8000/
+
+  STEP 6.3 — Login credentials
+  ──────────────────────────────
+    Admin  → Username: admin      Password: Admin@123
+    User   → Username: testuser   Password: User@123
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  PHASE 7 — HOW THE PROJECT WORKS (Feature Walkthrough)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  ┌─────────────────────────────────────────────────────────────────────────┐
+  │                        SYSTEM FLOW OVERVIEW                             │
+  │                                                                         │
+  │  User/Admin Login                                                       │
+  │       ↓                                                                 │
+  │  Dashboard (summary stats, charts, alerts)                              │
+  │       ↓                                                                 │
+  │  ┌────────────────────┬─────────────────────────────────────────────┐  │
+  │  │  ADMIN FEATURES    │  USER FEATURES                              │  │
+  │  ├────────────────────┼─────────────────────────────────────────────┤  │
+  │  │ Configure          │ View Microgrid Info                         │  │
+  │  │  - Generators      │ View Simulation Results                     │  │
+  │  │  - Loads           │ Monitor Live Sensor Data                    │  │
+  │  │  - Controllers     │ View Attack Alerts & Timeline               │  │
+  │  │                    │ View Analysis Results                       │  │
+  │  │ Simulate           │ View & Download Reports (if permitted)      │  │
+  │  │  - Network topo    │                                             │  │
+  │  │  - Traffic         │                                             │  │
+  │  │  - MITRE attacks   │                                             │  │
+  │  │                    │                                             │  │
+  │  │ Monitor            │                                             │  │
+  │  │  - DNP3 readings   │                                             │  │
+  │  │  - Device status   │                                             │  │
+  │  │                    │                                             │  │
+  │  │ Analyze            │                                             │  │
+  │  │  - Correlation     │                                             │  │
+  │  │  - Patterns        │                                             │  │
+  │  │                    │                                             │  │
+  │  │ Security           │                                             │  │
+  │  │  - IDS rules       │                                             │  │
+  │  │  - Anomaly detect  │                                             │  │
+  │  │  - Redundancy      │                                             │  │
+  │  │                    │                                             │  │
+  │  │ Reports            │                                             │  │
+  │  │  - PDF / CSV       │                                             │  │
+  │  │  - User perms      │                                             │  │
+  │  └────────────────────┴─────────────────────────────────────────────┘  │
+  └─────────────────────────────────────────────────────────────────────────┘
+
+  MODULE-BY-MODULE PROCESS:
+  ─────────────────────────
+
+  1. DASHBOARD (http://127.0.0.1:8000/dashboard/)
+     - Shows total generators, loads, controllers, scenarios
+     - Displays anomaly count and active alerts
+     - Live voltage/power chart (updates every 5 seconds from DB)
+     - Severity pie chart of all threat scenarios
+     - System resilience metrics: uptime %, MTTR, online devices
+     - Recent alerts timeline and recent threat scenarios list
+
+  2. MICROGRID CONFIGURATION (http://127.0.0.1:8000/microgrid/)
+     Process:
+       a. Admin adds Distributed Generators (DGs) — solar, wind, diesel, battery, hydro
+       b. Admin adds Loads — residential, commercial, industrial, critical
+       c. Admin adds Controllers — with protocol (DNP3/Modbus/IEC61850/MQTT),
+          IP address, port, voltage/frequency setpoints
+       d. Admin creates a Microgrid Configuration — links DGs, loads, controllers
+          into a named configuration with nominal voltage and frequency
+     Who sees it: Both admin and user can view. Only admin can add/edit/delete.
+
+  3. CYBER NETWORK SIMULATION (http://127.0.0.1:8000/cyber-network/)
+     Process:
+       a. Admin creates Network Topology — defines communication network type
+          (star/ring/mesh/bus), number of nodes, latency, bandwidth, packet loss
+       b. Admin adds Network Nodes — individual devices on the topology
+          with IP/MAC addresses and online status
+       c. Admin runs Traffic Simulation — selects topology and traffic type
+          (normal/high/DDoS/burst), sets duration and packets per second
+       d. Simulation is created with status "running" — shows in the list
+     Who sees it: Both admin and user can view.
+
+  4. THREAT SCENARIOS (http://127.0.0.1:8000/threats/)
+     Process:
+       a. Admin creates a Threat Scenario based on MITRE ATT&CK framework
+          - Selects attack category (Reconnaissance, Execution, Impact, etc.)
+          - Enters MITRE Technique ID (e.g., T1200) and technique name
+          - Chooses single-stage or multi-stage
+          - Sets severity (Low/Medium/High/Critical)
+          - Sets target component and optional scheduled time
+       b. Scenario status moves through: Draft → Scheduled → Running → Completed
+       c. Attack Events are logged automatically during simulation runs
+       d. Scenario Detail page shows all events with source/target IPs
+       e. Attack History page shows full timeline across all scenarios
+     Who sees it: Both admin and user. Only admin can create/edit/delete.
+
+  5. DATA MONITORING (http://127.0.0.1:8000/monitoring/)
+     Process:
+       a. Sensor readings are stored with: voltage, current, frequency,
+          power (kW), reactive power, power factor, temperature
+       b. Protocol used (DNP3/Modbus/IEC61850) is recorded per reading
+       c. Each reading is flagged as normal or anomaly with an anomaly score
+       d. Live metrics panel on the page shows latest reading values
+       e. Auto-refresh every 5 seconds pulls latest data via AJAX
+       f. Live trend chart shows voltage/frequency/power over time
+       g. Device Status table shows all registered devices and their
+          online/offline/warning/error status with CPU and memory usage
+     Who sees it: Both admin and user.
+
+  6. ANALYSIS (http://127.0.0.1:8000/analysis/)
+     Process:
+       a. Admin runs an analysis by selecting type and optionally a scenario
+       b. System calculates: anomaly rate, correlation score, risk score
+       c. Results are stored with: pattern identified, dependency chain,
+          recommendations for security improvement
+       d. Charts show severity distribution and attack category breakdown
+       e. Attack Patterns page lists known patterns with frequency and severity
+     Who sees it: Both admin and user can view results.
+
+  7. SECURITY MANAGEMENT (http://127.0.0.1:8000/security/)
+     Process:
+       a. Admin adds IDS Rules — signature-based (Snort-style) or anomaly-based
+          rules with threshold values
+       b. Admin adds Anomaly Detection Configs — selects ML algorithm
+          (Isolation Forest, One-Class SVM, LOF, Autoencoder), contamination
+          factor, and sensitivity
+       c. Admin adds Redundancy Mechanisms — defines failover pairs
+          (primary → backup) with recovery time in seconds
+       d. Active Security Alerts shown at top with Resolve buttons
+       e. Alerts Page shows full timeline for all users
+     Who sees it: Security index is admin-only. Alerts page is for all users.
+
+  8. REPORTS (http://127.0.0.1:8000/reports/)
+     Process:
+       a. Any user can generate a report by selecting:
+          - Report title and type (Security/Performance/Attack/Resilience)
+          - Format: PDF or CSV
+          - Sections to include (attacks, monitoring, analysis)
+       b. Clicking "Generate & Download" immediately creates and downloads the file
+       c. Generated reports are saved in the database with metadata
+       d. Reports list page shows all generated reports
+       e. Admin can grant individual users download permission via
+          Manage Users page (http://127.0.0.1:8000/accounts/users/)
+     Who can download: Admin always. Users only if admin grants permission.
+
+  9. MANAGE USERS (http://127.0.0.1:8000/accounts/users/) [Admin only]
+     Process:
+       a. Admin sees list of all non-admin registered users
+       b. Each user shows email, organization, join date, download permission
+       c. Admin clicks "Toggle" to enable or disable report download for each user
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  PHASE 8 — URL REFERENCE (All pages and their URLs)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  Authentication:
+    http://127.0.0.1:8000/                          → Login page (default)
+    http://127.0.0.1:8000/accounts/login/           → Login
+    http://127.0.0.1:8000/accounts/register/        → Register new user
+    http://127.0.0.1:8000/accounts/logout/          → Logout
+    http://127.0.0.1:8000/accounts/users/           → Manage users (admin)
+
+  Dashboard:
+    http://127.0.0.1:8000/dashboard/                → Main dashboard
+
+  Microgrid Configuration:
+    http://127.0.0.1:8000/microgrid/                → List all components
+    http://127.0.0.1:8000/microgrid/dg/add/         → Add generator
+    http://127.0.0.1:8000/microgrid/dg/edit/1/      → Edit generator (id=1)
+    http://127.0.0.1:8000/microgrid/dg/delete/1/    → Delete generator
+    http://127.0.0.1:8000/microgrid/load/add/       → Add load
+    http://127.0.0.1:8000/microgrid/controller/add/ → Add controller
+    http://127.0.0.1:8000/microgrid/config/add/     → New microgrid config
+
+  Cyber Network:
+    http://127.0.0.1:8000/cyber-network/                    → List topologies
+    http://127.0.0.1:8000/cyber-network/topology/add/       → Add topology
+    http://127.0.0.1:8000/cyber-network/topology/edit/1/    → Edit topology
+    http://127.0.0.1:8000/cyber-network/topology/delete/1/  → Delete topology
+    http://127.0.0.1:8000/cyber-network/simulation/add/     → Run simulation
+
+  Threat Scenarios:
+    http://127.0.0.1:8000/threats/                  → List scenarios
+    http://127.0.0.1:8000/threats/add/              → Add scenario
+    http://127.0.0.1:8000/threats/edit/1/           → Edit scenario
+    http://127.0.0.1:8000/threats/delete/1/         → Delete scenario
+    http://127.0.0.1:8000/threats/detail/1/         → Scenario detail + events
+    http://127.0.0.1:8000/threats/history/          → Attack history timeline
+
+  Data Monitoring:
+    http://127.0.0.1:8000/monitoring/               → Live monitoring page
+    http://127.0.0.1:8000/monitoring/reading/add/   → Add sensor reading
+    http://127.0.0.1:8000/monitoring/device/add/    → Add device
+    http://127.0.0.1:8000/monitoring/live/          → JSON live data API
+
+  Analysis:
+    http://127.0.0.1:8000/analysis/                 → Analysis results + charts
+    http://127.0.0.1:8000/analysis/run/             → Run new analysis
+    http://127.0.0.1:8000/analysis/patterns/        → Attack patterns list
+
+  Security Management:
+    http://127.0.0.1:8000/security/                 → IDS, anomaly, redundancy
+    http://127.0.0.1:8000/security/ids/add/         → Add IDS rule
+    http://127.0.0.1:8000/security/anomaly/add/     → Add anomaly config
+    http://127.0.0.1:8000/security/redundancy/add/  → Add redundancy
+    http://127.0.0.1:8000/security/alerts/          → Alerts timeline (all users)
+    http://127.0.0.1:8000/security/alert/resolve/1/ → Resolve alert (admin)
+
+  Reports:
+    http://127.0.0.1:8000/reports/                  → Reports list
+    http://127.0.0.1:8000/reports/generate/         → Generate and download
+    http://127.0.0.1:8000/reports/download/1/       → Download existing report
+
+  Django Admin:
+    http://127.0.0.1:8000/admin/                    → Django admin panel
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  PHASE 9 — PROJECT ARCHITECTURE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  COMPLETE FOLDER STRUCTURE:
+  ──────────────────────────
+  Cyber-Physical_Emulation_and_Threat\
+  │
+  ├── manage.py                      ← Django management commands entry point
+  ├── generate_data.py               ← Sample data population script
+  │
+  ├── microgrid\                     ← Main project package
+  │   ├── __init__.py
+  │   ├── settings.py                ← All configuration (DB, apps, static)
+  │   ├── urls.py                    ← Root URL configuration
+  │   └── wsgi.py                    ← WSGI server entry point
+  │
+  ├── accounts\                      ← App: User authentication
+  │   ├── migrations\
+  │   ├── models.py                  ← UserProfile model
+  │   ├── views.py                   ← login, register, logout, manage_users
+  │   ├── urls.py                    ← /accounts/* URLs
+  │   ├── forms.py                   ← LoginForm, RegisterForm
+  │   └── admin.py
+  │
+  ├── microgrid_config\              ← App: DGs, Loads, Controllers
+  │   ├── migrations\
+  │   ├── models.py                  ← DistributedGenerator, Load, Controller,
+  │   │                                 MicrogridConfig models
+  │   ├── views.py                   ← CRUD views for all components
+  │   ├── urls.py                    ← /microgrid/* URLs
+  │   ├── forms.py                   ← DGForm, LoadForm, ControllerForm
+  │   └── admin.py
+  │
+  ├── cyber_network\                 ← App: Network topology simulation
+  │   ├── migrations\
+  │   ├── models.py                  ← NetworkTopology, NetworkNode,
+  │   │                                 TrafficSimulation models
+  │   ├── views.py                   ← Topology and simulation CRUD
+  │   ├── urls.py                    ← /cyber-network/* URLs
+  │   ├── forms.py                   ← TopologyForm, TrafficSimForm
+  │   └── admin.py
+  │
+  ├── threat_scenarios\              ← App: MITRE ATT&CK scenarios
+  │   ├── migrations\
+  │   ├── models.py                  ← ThreatScenario, AttackEvent models
+  │   ├── views.py                   ← scenario list/add/edit/delete/detail/history
+  │   ├── urls.py                    ← /threats/* URLs
+  │   ├── forms.py                   ← ThreatScenarioForm
+  │   └── admin.py
+  │
+  ├── data_monitoring\               ← App: Sensor data and device status
+  │   ├── migrations\
+  │   ├── models.py                  ← SensorReading, DeviceStatus models
+  │   ├── views.py                   ← monitoring list, add reading, live JSON
+  │   ├── urls.py                    ← /monitoring/* URLs
+  │   ├── forms.py                   ← SensorReadingForm, DeviceStatusForm
+  │   └── admin.py
+  │
+  ├── analysis\                      ← App: Correlation and pattern analysis
+  │   ├── migrations\
+  │   ├── models.py                  ← AnalysisResult, AttackPattern models
+  │   ├── views.py                   ← analysis index, run analysis, patterns
+  │   ├── urls.py                    ← /analysis/* URLs
+  │   └── admin.py
+  │
+  ├── security_mgmt\                 ← App: IDS, anomaly detection, redundancy
+  │   ├── migrations\
+  │   ├── models.py                  ← IDSRule, AnomalyDetectionConfig,
+  │   │                                 RedundancyMechanism, SecurityAlert models
+  │   ├── views.py                   ← security index, add rules, alerts, resolve
+  │   ├── urls.py                    ← /security/* URLs
+  │   ├── forms.py                   ← IDSRuleForm, AnomalyConfigForm, RedundancyForm
+  │   └── admin.py
+  │
+  ├── reports\                       ← App: PDF and CSV report generation
+  │   ├── migrations\
+  │   ├── models.py                  ← Report model
+  │   ├── views.py                   ← generate PDF/CSV, download, list reports
+  │   ├── urls.py                    ← /reports/* URLs
+  │   └── admin.py
+  │
+  ├── dashboard\                     ← App: Main overview dashboard
+  │   ├── views.py                   ← Aggregates data from all apps
+  │   └── urls.py                    ← /dashboard/* URLs
+  │
+  ├── templates\                     ← All HTML templates
+  │   ├── base.html                  ← Master layout with sidebar and topbar
+  │   ├── accounts\
+  │   ├── microgrid_config\
+  │   ├── cyber_network\
+  │   ├── threat_scenarios\
+  │   ├── data_monitoring\
+  │   ├── analysis\
+  │   ├── security_mgmt\
+  │   ├── reports\
+  │   └── dashboard\
+  │
+  ├── static\                        ← Static files (CSS, JS, images)
+  ├── staticfiles\                   ← Collected static (auto-generated)
+  ├── media\                         ← User uploaded files
+  └── venv\                          ← Python virtual environment
+
+  DATABASE SCHEMA (MySQL Tables):
+  ─────────────────────────────────
+  Table Name                              | Records (after data load)
+  ────────────────────────────────────────|───────────────────────────
+  auth_user                               | 5 (1 admin + 4 users)
+  accounts_userprofile                    | 5
+  microgrid_config_distributedgenerator   | 8
+  microgrid_config_load                   | 10
+  microgrid_config_controller             | 7
+  microgrid_config_microgridconfig        | 3
+  microgrid_config_microgridconfig_*      | (many-to-many junction tables)
+  cyber_network_networktopology           | 6
+  cyber_network_networknode               | 14
+  cyber_network_trafficsimulation         | 6
+  threat_scenarios_threatscenario         | 10
+  threat_scenarios_attackevent            | 30+
+  data_monitoring_sensorreading           | 60
+  data_monitoring_devicestatus            | 15
+  analysis_analysisresult                 | 4
+  analysis_attackpattern                  | 5
+  security_mgmt_idsrule                   | 6
+  security_mgmt_anomalydetectionconfig    | 4
+  security_mgmt_redundancymechanism       | 7
+  security_mgmt_securityalert             | 7
+  reports_report                          | 4
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  PHASE 10 — COMMON COMMANDS REFERENCE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  DAILY STARTUP (every time you open the project):
+  ──────────────────────────────────────────────────
+    cd G:\Projects\Cyber-Physical_Emulation_and_Threat
+    venv\Scripts\activate
+    python manage.py runserver
+    → Open http://127.0.0.1:8000/
+
+  RESET DATABASE (WARNING: deletes all data):
+  ─────────────────────────────────────────────
+    mysql -u root -p -e "DROP DATABASE microgrid_db; CREATE DATABASE microgrid_db CHARACTER SET utf8mb4;"
+    python manage.py migrate
+    python generate_data.py
+
+  ADD NEW MIGRATION after changing models.py:
+  ─────────────────────────────────────────────
+    python manage.py makemigrations <app_name>
+    python manage.py migrate
+
+  CREATE NEW SUPERUSER:
+  ──────────────────────
+    python manage.py createsuperuser
+
+  CHECK FOR ERRORS:
+  ──────────────────
+    python manage.py check
+
+  VIEW ALL URLS:
+  ───────────────
+    python manage.py show_urls
+
+  OPEN DJANGO SHELL:
+  ───────────────────
+    python manage.py shell
+
+  EXAMPLE SHELL COMMANDS:
+  ────────────────────────
+    from threat_scenarios.models import ThreatScenario
+    ThreatScenario.objects.count()
+    ThreatScenario.objects.filter(severity='critical')
+
+    from data_monitoring.models import SensorReading
+    SensorReading.objects.filter(is_anomaly=True).count()
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  PHASE 11 — TROUBLESHOOTING COMMON ERRORS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  ERROR 1: manage.py not found
+  ──────────────────────────────
+  Cause   : django-admin startproject was not run
+  Fix     : cd to project folder, then:
+              django-admin startproject microgrid .
+
+  ERROR 2: Access denied for user 'microgrid_user'
+  ──────────────────────────────────────────────────
+  Cause   : MySQL user not created or wrong password
+  Fix     : mysql -u root -p
+              DROP USER IF EXISTS 'microgrid_user'@'localhost';
+              CREATE USER 'microgrid_user'@'localhost' IDENTIFIED BY 'MicroGrid@2024';
+              GRANT ALL PRIVILEGES ON microgrid_db.* TO 'microgrid_user'@'localhost';
+              FLUSH PRIVILEGES;
+              EXIT;
+
+  ERROR 3: No module named 'mysqlclient'
+  ────────────────────────────────────────
+  Cause   : mysqlclient package not installed
+  Fix     : pip install mysqlclient==2.2.0
+  If that fails on Windows:
+              pip install --only-binary mysqlclient mysqlclient
+
+  ERROR 4: TemplateDoesNotExist
+  ──────────────────────────────
+  Cause   : Template file missing or wrong path
+  Fix     : Check TEMPLATES setting in settings.py:
+              'DIRS': [BASE_DIR / 'templates']
+            Make sure the HTML file exists at the exact path shown in the error.
+
+  ERROR 5: No such table
+  ───────────────────────
+  Cause   : Migrations not applied
+  Fix     : python manage.py makemigrations
+              python manage.py migrate
+
+  ERROR 6: App not in INSTALLED_APPS
+  ─────────────────────────────────────
+  Cause   : New app not added to settings.py
+  Fix     : Open microgrid\settings.py and add the app name to INSTALLED_APPS list.
+
+  ERROR 7: ImportError in views.py
+  ──────────────────────────────────
+  Cause   : Wrong import path
+  Fix     : Check that model names match exactly with imports.
+            Example: from threat_scenarios.models import ThreatScenario
+
+  ERROR 8: CSRF verification failed
+  ───────────────────────────────────
+  Cause   : Missing {% csrf_token %} in form
+  Fix     : Add {% csrf_token %} inside every <form> tag in templates.
+
+  ERROR 9: Reverse for 'xxx' not found
+  ──────────────────────────────────────
+  Cause   : URL name missing or wrong app_name in urls.py
+  Fix     : Check that app_name = 'app_name' is set in urls.py
+            Check that the URL name matches what is used in template.
+
+  ERROR 10: Static files not loading
+  ─────────────────────────────────────
+  Cause   : collectstatic not run or STATIC_ROOT not set
+  Fix     : python manage.py collectstatic --noinput
+            Verify STATIC_URL = '/static/' in settings.py
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  PHASE 12 — TESTING THE PROJECT (Step-by-step demo)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  Follow this sequence to demo the full project:
+
+  STEP 1 — Login as Admin
+    URL: http://127.0.0.1:8000/accounts/login/
+    Username: admin  |  Password: Admin@123
+    → Redirected to Dashboard showing all stats and charts
+
+  STEP 2 — View Dashboard
+    URL: http://127.0.0.1:8000/dashboard/
+    → See stats: generators, loads, scenarios, anomalies, alerts
+    → See live voltage/power chart (line chart)
+    → See severity pie chart
+    → See resilience metrics: uptime %, MTTR, online devices
+    → See recent alerts and recent threat scenarios
+
+  STEP 3 — Manage Microgrid Configuration
+    URL: http://127.0.0.1:8000/microgrid/
+    → Click "Add Generator" → fill form → save
+    → See generator in the list with status badge
+    → Click "Add Load" → link to a generator → save
+    → Click "Add Controller" → set protocol, IP, port → save
+    → Click "New Config" → link generators + loads + controllers
+
+  STEP 4 — Setup Cyber Network
+    URL: http://127.0.0.1:8000/cyber-network/
+    → Click "Add Topology" → set protocol, latency, bandwidth → save
+    → Click "Run Simulation" → select topology, set DDoS traffic → save
+    → See simulation in the list with "running" status
+
+  STEP 5 — Create Threat Scenario
+    URL: http://127.0.0.1:8000/threats/
+    → Click "Add Threat Scenario"
+    → Select "Impact" category, enter "T1499" as MITRE ID
+    → Select "Critical" severity → set target component
+    → Set status to "Scheduled" → save
+    → Click on scenario name to see Detail page with attack events
+
+  STEP 6 — View Attack History
+    URL: http://127.0.0.1:8000/threats/history/
+    → Full timeline of all attack events across all scenarios
+
+  STEP 7 — Monitor Sensor Data
+    URL: http://127.0.0.1:8000/monitoring/
+    → See live metrics at top (voltage, frequency, power, current)
+    → Live chart updates every 5 seconds
+    → See anomaly readings flagged in red
+    → See all devices with their online/offline status
+
+  STEP 8 — Add Sensor Reading
+    URL: http://127.0.0.1:8000/monitoring/reading/add/
+    → Add a reading with high voltage (e.g., 450V) to simulate anomaly
+
+  STEP 9 — Run Analysis
+    URL: http://127.0.0.1:8000/analysis/
+    → Click "Run New Analysis"
+    → Select type "Correlation Analysis", link a scenario
+    → Click Run → result appears in the table
+    → Check Attack Patterns page
+
+  STEP 10 — Configure Security
+    URL: http://127.0.0.1:8000/security/
+    → See active alerts at top
+    → Click "Add IDS Rule" → enter Snort-style rule → save
+    → Click "Add Anomaly Config" → select Isolation Forest → save
+    → Click "Add Redundancy" → set primary/backup pair → save
+    → Click "Resolve" on an alert → alert disappears from active list
+
+  STEP 11 — View Alerts (as user)
+    URL: http://127.0.0.1:8000/security/alerts/
+    → Full alert timeline visible to all users
+    → Timeline shows: title, severity, source/target IPs, time, status
+
+  STEP 12 — Generate Report
+    URL: http://127.0.0.1:8000/reports/generate/
+    → Enter title: "Q1 Security Report"
+    → Select type: Security Report
+    → Select format: PDF
+    → Check all include boxes
+    → Click "Generate & Download"
+    → PDF downloads immediately to your computer
+
+  STEP 13 — Grant Download Permission to User
+    URL: http://127.0.0.1:8000/accounts/users/
+    → Find "testuser" in the list
+    → Click "Toggle" → status changes to "Allowed"
+    → User can now download reports
+
+  STEP 14 — Login as Regular User
+    → Logout admin
+    URL: http://127.0.0.1:8000/accounts/login/
+    Username: testuser  |  Password: User@123
+    → See restricted sidebar (no Add/Edit buttons)
+    → Can view all data but cannot modify
+    → Can download reports (if permission was granted in Step 13)
+
+  STEP 15 — Test Django Admin Panel
+    URL: http://127.0.0.1:8000/admin/
+    → Login: admin / Admin@123
+    → Can directly add/edit/delete any database record
+    → Useful for bulk operations and debugging
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  QUICK REFERENCE — COMPLETE COMMAND SEQUENCE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  First-time setup (run once):
+  ──────────────────────────────
+    cd G:\Projects\Cyber-Physical_Emulation_and_Threat
+    python -m venv venv
+    venv\Scripts\activate
+    pip install django==4.2.7 mysqlclient==2.2.0 reportlab==4.0.7 pillow==10.1.0 pandas==2.1.3 numpy==1.26.2 scikit-learn==1.3.2 matplotlib==3.8.2 seaborn==0.13.0 django-crispy-forms==2.1 crispy-bootstrap5==0.7 django-extensions==3.2.3 python-decouple==3.8 whitenoise==6.6.0
+    django-admin startproject microgrid .
+    python manage.py startapp accounts
+    python manage.py startapp microgrid_config
+    python manage.py startapp cyber_network
+    python manage.py startapp threat_scenarios
+    python manage.py startapp data_monitoring
+    python manage.py startapp analysis
+    python manage.py startapp security_mgmt
+    python manage.py startapp reports
+    python manage.py startapp dashboard
+    [Copy all code files into correct locations]
+    python manage.py makemigrations accounts microgrid_config cyber_network threat_scenarios data_monitoring analysis security_mgmt reports dashboard
+    python manage.py migrate
+    python generate_data.py
+    python manage.py collectstatic --noinput
+    python manage.py runserver
+
+  Every day (run each time):
+  ───────────────────────────
+    cd G:\Projects\Cyber-Physical_Emulation_and_Threat
+    venv\Scripts\activate
+    python manage.py runserver
+    → Go to http://127.0.0.1:8000/
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  PROJECT INFORMATION
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  Total Django Apps       : 9
+  Total Models            : 20+
+  Total URL Patterns      : 40+
+  Total Template Files    : 30
+  Total Requirements      : 40 (all fulfilled)
+  Database                : MySQL 8.x
+  PDF Generation          : ReportLab 4.0.7
+  Anomaly Detection       : scikit-learn (Isolation Forest, SVM, LOF)
+  Real-time Update        : AJAX (fetch API, every 5 seconds)
+  Authentication          : Django built-in auth + custom UserProfile
+  Role System             : Admin (is_staff=True) / User (is_staff=False)
+  Report Formats          : PDF + CSV
+  MITRE ATT&CK Support    : Full — all 12 attack categories
+  Protocols Simulated     : DNP3, Modbus, IEC 61850, MQTT, TCP/IP
+
+================================================================================
+  END OF PROCESS DOCUMENTATION
+================================================================================

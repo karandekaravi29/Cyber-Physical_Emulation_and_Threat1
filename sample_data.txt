@@ -1,0 +1,763 @@
+================================================================================
+         CYBERSHIELD MICROGRID SECURITY PLATFORM — SAMPLE DATA
+================================================================================
+  Project: Cyber-Physical Emulation and Threat Analysis Platform
+  Database: microgrid_db (MySQL)
+  Purpose : Populate all tables with realistic sample data for demonstration
+================================================================================
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  SECTION 1 — USER ACCOUNTS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  ADMIN USER
+  ──────────
+  Username     : admin
+  Password     : Admin@123
+  Email        : admin@microgrid.com
+  Role         : Superuser (is_staff=True, is_superuser=True)
+  Organization : MicroGrid Security Corp
+  Phone        : +91-9000000001
+
+  REGULAR USERS
+  ─────────────
+  Username     : testuser
+  Password     : User@123
+  Email        : testuser@microgrid.com
+  Role         : Regular User
+  Organization : Test Organization
+  Phone        : +91-9876543210
+  Can Download : False (admin must enable)
+
+  Username     : analyst01
+  Password     : User@123
+  Email        : analyst01@microgrid.com
+  Role         : Regular User
+  Organization : Energy Analytics Pvt Ltd
+  Phone        : +91-9123456780
+  Can Download : True
+
+  Username     : operator01
+  Password     : User@123
+  Email        : operator01@microgrid.com
+  Role         : Regular User
+  Organization : Power Grid Operations
+  Phone        : +91-9988776655
+  Can Download : False
+
+  Username     : researcher01
+  Password     : User@123
+  Email        : researcher01@microgrid.com
+  Role         : Regular User
+  Organization : IIT Hyderabad — Cyber Lab
+  Phone        : +91-9871234560
+  Can Download : True
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  SECTION 2 — DISTRIBUTED GENERATORS (microgrid_config_distributedgenerator)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  ID | Name                  | Type    | Power(kW) | Voltage(V) | Freq(Hz) | Location              | Status
+  ---|------------------------|---------|-----------|------------|----------|-----------------------|---------
+   1 | Solar PV Array 1      | solar   | 150.00    | 415.0      | 50.0     | Zone A - North Campus | active
+   2 | Wind Turbine Unit 1   | wind    | 200.00    | 400.0      | 50.0     | Zone B - East Ridge   | active
+   3 | Diesel Generator 1    | diesel  | 100.00    | 415.0      | 50.0     | Zone C - South Block  | inactive
+   4 | Battery Storage 1     | battery |  50.00    | 400.0      | 50.0     | Central Hub Room      | active
+   5 | Solar PV Array 2      | solar   | 120.00    | 415.0      | 50.0     | Zone D - West Wing    | active
+   6 | Hydro Generator Unit  | hydro   | 300.00    | 11000.0    | 50.0     | River Site - Dam 3    | fault
+   7 | Diesel Generator 2    | diesel  |  75.00    | 415.0      | 50.0     | Zone E - Backup Site  | active
+   8 | Wind Turbine Unit 2   | wind    | 180.00    | 400.0      | 50.0     | Zone F - North Ridge  | active
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  SECTION 3 — LOADS (microgrid_config_load)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  ID | Name                     | Type        | Demand(kW) | Priority | Connected DG       | Status
+  ---|---------------------------|-------------|------------|----------|--------------------|--------
+   1 | Residential Block A       | residential |  45.00     | 1        | Solar PV Array 1   | active
+   2 | Residential Block B       | residential |  38.00     | 1        | Solar PV Array 2   | active
+   3 | Commercial Shopping Centre| commercial  | 120.00     | 2        | Wind Turbine Unit 1| active
+   4 | Industrial Plant 1        | industrial  | 200.00     | 2        | Wind Turbine Unit 2| active
+   5 | Hospital (Critical Load)  | critical    |  80.00     | 1        | Battery Storage 1  | active
+   6 | Street Lighting Network   | residential |  15.00     | 3        | Solar PV Array 1   | active
+   7 | IT Data Centre            | commercial  |  95.00     | 1        | Diesel Generator 1 | active
+   8 | Water Treatment Plant     | critical    |  60.00     | 1        | Diesel Generator 2 | active
+   9 | University Campus         | commercial  |  70.00     | 2        | Solar PV Array 2   | active
+  10 | Industrial Plant 2        | industrial  | 150.00     | 2        | Hydro Generator    | inactive
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  SECTION 4 — CONTROLLERS (microgrid_config_controller)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  ID | Name                    | Type                        | Protocol | IP Address     | Port  | Volt SP | Freq SP | Power Ratio | Active
+  ---|--------------------------|-----------------------------|---------|--------------------|-------|---------|---------|-------------|-------
+   1 | Primary Controller       | Microgrid Central Controller| dnp3    | 192.168.1.10   | 20000 | 415.0   | 50.0    | 1.0         | Yes
+   2 | Secondary Controller     | Backup Controller           | modbus  | 192.168.1.11   | 502   | 400.0   | 50.0    | 0.8         | Yes
+   3 | DG Controller 1          | Solar MPPT Controller       | iec61850| 192.168.1.20   | 61850 | 415.0   | 50.0    | 0.6         | Yes
+   4 | DG Controller 2          | Wind SCADA Controller       | dnp3    | 192.168.1.21   | 20001 | 400.0   | 50.0    | 0.7         | Yes
+   5 | SCADA Server             | Supervisory Control HMI     | dnp3    | 192.168.1.100  | 20002 | 415.0   | 50.0    | 1.0         | Yes
+   6 | Load Controller 1        | Demand Response Controller  | modbus  | 192.168.1.30   | 503   | 415.0   | 50.0    | 0.5         | Yes
+   7 | Battery Management Sys   | BMS Controller              | mqtt    | 192.168.1.40   | 1883  | 400.0   | 50.0    | 0.9         | Yes
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  SECTION 5 — MICROGRID CONFIGURATIONS (microgrid_config_microgridconfig)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  Config 1:
+    Name             : Main Campus Microgrid
+    Description      : Primary microgrid configuration for the main campus zone
+    Nominal Voltage  : 415.0 V
+    Nominal Frequency: 50.0 Hz
+    Total Capacity   : 920.0 kW
+    Generators       : Solar PV Array 1, Wind Turbine Unit 1, Battery Storage 1
+    Loads            : Residential Block A, Hospital, Street Lighting
+    Controllers      : Primary Controller, SCADA Server
+
+  Config 2:
+    Name             : Industrial Zone Microgrid
+    Description      : Heavy industrial load microgrid with backup diesel
+    Nominal Voltage  : 415.0 V
+    Nominal Frequency: 50.0 Hz
+    Total Capacity   : 555.0 kW
+    Generators       : Wind Turbine Unit 2, Diesel Generator 1, Diesel Generator 2
+    Loads            : Industrial Plant 1, Industrial Plant 2, Water Treatment Plant
+    Controllers      : Secondary Controller, DG Controller 2
+
+  Config 3:
+    Name             : Critical Infrastructure Microgrid
+    Description      : High-priority configuration for critical loads only
+    Nominal Voltage  : 415.0 V
+    Nominal Frequency: 50.0 Hz
+    Total Capacity   : 350.0 kW
+    Generators       : Battery Storage 1, Diesel Generator 1
+    Loads            : Hospital, IT Data Centre, Water Treatment Plant
+    Controllers      : Primary Controller, Battery Management Sys
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  SECTION 6 — NETWORK TOPOLOGIES (cyber_network_networktopology)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  ID | Name                    | Protocol | Topology | Nodes | Latency(ms) | BW(Mbps) | PktLoss% | Active
+  ---|--------------------------|----------|----------|-------|-------------|----------|----------|-------
+   1 | SCADA Control Network    | dnp3     | star     |  8    | 5.0         | 100.0    | 0.0      | Yes
+   2 | Field Device Network     | modbus   | ring     | 12    | 15.0        |  10.0    | 0.5      | Yes
+   3 | Corporate IT Network     | tcp_ip   | mesh     | 20    |  2.0        | 1000.0   | 0.0      | Yes
+   4 | IEC 61850 Substation Net | iec61850 | star     |  6    |  3.0        | 100.0    | 0.0      | Yes
+   5 | MQTT IoT Sensor Network  | mqtt     | bus      | 25    | 20.0        |  50.0    | 1.0      | Yes
+   6 | Backup OT Network        | dnp3     | ring     |  4    |  8.0        |  10.0    | 0.2      | No
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  SECTION 7 — NETWORK NODES (cyber_network_networknode)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  Topology: SCADA Control Network
+  ─────────────────────────────────
+  Node Name          | Type        | IP Address     | MAC Address        | Online
+  --------------------|-------------|----------------|---------------------|-------
+  SCADA Master        | hmi         | 192.168.1.100  | AA:BB:CC:DD:EE:01  | Yes
+  Primary RTU         | controller  | 192.168.1.10   | AA:BB:CC:DD:EE:02  | Yes
+  Backup RTU          | controller  | 192.168.1.11   | AA:BB:CC:DD:EE:03  | Yes
+  Network Switch 1    | switch      | 192.168.1.1    | AA:BB:CC:DD:EE:04  | Yes
+  DG Unit 1           | dg          | 192.168.1.20   | AA:BB:CC:DD:EE:05  | Yes
+  DG Unit 2           | dg          | 192.168.1.21   | AA:BB:CC:DD:EE:06  | Yes
+  Gateway Node        | gateway     | 192.168.1.254  | AA:BB:CC:DD:EE:07  | Yes
+  HMI Station 2       | hmi         | 192.168.1.50   | AA:BB:CC:DD:EE:08  | Yes
+
+  Topology: Field Device Network
+  ────────────────────────────────
+  Node Name          | Type        | IP Address     | MAC Address        | Online
+  Solar Inverter 1    | dg          | 192.168.2.10   | BB:CC:DD:EE:FF:01  | Yes
+  Solar Inverter 2    | dg          | 192.168.2.11   | BB:CC:DD:EE:FF:02  | Yes
+  Wind Controller 1   | controller  | 192.168.2.20   | BB:CC:DD:EE:FF:03  | Yes
+  Battery BMS         | controller  | 192.168.2.30   | BB:CC:DD:EE:FF:04  | Yes
+  Field Switch 1      | switch      | 192.168.2.1    | BB:CC:DD:EE:FF:05  | Yes
+  Field Switch 2      | switch      | 192.168.2.2    | BB:CC:DD:EE:FF:06  | No
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  SECTION 8 — TRAFFIC SIMULATIONS (cyber_network_trafficsimulation)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  ID | Name                         | Topology               | Type   | Duration(s) | Pkts/sec | Status
+  ---|-------------------------------|------------------------|--------|-------------|----------|----------
+   1 | Normal SCADA Traffic Sim      | SCADA Control Network  | normal |  60         | 100      | completed
+   2 | High Load Field Network Sim   | Field Device Network   | high   | 120         | 500      | completed
+   3 | DDoS Attack Simulation        | SCADA Control Network  | ddos   |  30         | 5000     | completed
+   4 | Burst Traffic Test            | Corporate IT Network   | burst  |  45         | 2000     | running
+   5 | Normal IoT Baseline           | MQTT IoT Sensor Net    | normal |  90         |  50      | completed
+   6 | Replay Attack Traffic         | SCADA Control Network  | high   |  60         | 300      | pending
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  SECTION 9 — THREAT SCENARIOS (threat_scenarios_threatscenario)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  Scenario 1:
+    Name             : DNP3 Replay Attack on Primary Controller
+    Description      : Attacker captures and replays DNP3 control packets to send
+                       unauthorized commands to primary controller unit.
+    Attack Category  : Execution
+    MITRE ID         : T1200
+    MITRE Technique  : Hardware Additions
+    Stage Type       : Single Stage
+    Severity         : High
+    Target Component : Primary Controller (192.168.1.10)
+    Status           : Completed
+    Scheduled Time   : 2024-01-15 02:00:00
+
+  Scenario 2:
+    Name             : Firmware Manipulation via Malicious Update
+    Description      : Adversary pushes a malicious firmware update to solar inverter
+                       units using compromised update server credentials.
+    Attack Category  : Persistence
+    MITRE ID         : T1542
+    MITRE Technique  : Pre-OS Boot
+    Stage Type       : Multi Stage
+    Severity         : Critical
+    Target Component : Solar PV Array 1 — Inverter
+    Status           : Completed
+    Scheduled Time   : 2024-01-20 03:00:00
+
+  Scenario 3:
+    Name             : Man-in-the-Middle on Control Network
+    Description      : Attacker intercepts and modifies DNP3 communication between
+                       SCADA master and field controllers to inject false commands.
+    Attack Category  : Collection
+    MITRE ID         : T1557
+    MITRE Technique  : Adversary-in-the-Middle
+    Stage Type       : Single Stage
+    Severity         : High
+    Target Component : SCADA Control Network
+    Status           : Running
+    Scheduled Time   : 2024-02-01 00:00:00
+
+  Scenario 4:
+    Name             : Denial of Service on SCADA Server
+    Description      : Flood attack targeting SCADA server with thousands of packets
+                       per second to disrupt real-time monitoring and control.
+    Attack Category  : Impact
+    MITRE ID         : T1499
+    MITRE Technique  : Endpoint Denial of Service
+    Stage Type       : Single Stage
+    Severity         : Critical
+    Target Component : SCADA Server (192.168.1.100)
+    Status           : Scheduled
+    Scheduled Time   : 2024-02-10 01:00:00
+
+  Scenario 5:
+    Name             : Credential Theft via Phishing
+    Description      : Social engineering attack targeting control room engineers
+                       to steal SCADA login credentials via email phishing campaign.
+    Attack Category  : Credential Access
+    MITRE ID         : T1566
+    MITRE Technique  : Phishing
+    Stage Type       : Multi Stage
+    Severity         : Medium
+    Target Component : HMI Station Operators
+    Status           : Draft
+    Scheduled Time   : 2024-02-15 09:00:00
+
+  Scenario 6:
+    Name             : False Data Injection into Sensor Readings
+    Description      : Attacker injects false voltage and frequency values into sensor
+                       readings to mislead operators and trigger unnecessary shutdowns.
+    Attack Category  : Impact
+    MITRE ID         : T1565
+    MITRE Technique  : Data Manipulation
+    Stage Type       : Multi Stage
+    Severity         : Critical
+    Target Component : Sensor Array — All Zones
+    Status           : Completed
+    Scheduled Time   : 2024-01-25 02:30:00
+
+  Scenario 7:
+    Name             : Network Reconnaissance — Port Scanning
+    Description      : Adversary performs systematic port scanning of the OT network
+                       to identify open services and vulnerable devices.
+    Attack Category  : Reconnaissance
+    MITRE ID         : T1046
+    MITRE Technique  : Network Service Discovery
+    Stage Type       : Single Stage
+    Severity         : Low
+    Target Component : Entire OT Network Subnet
+    Status           : Completed
+    Scheduled Time   : 2024-01-10 23:00:00
+
+  Scenario 8:
+    Name             : Lateral Movement to Battery Management System
+    Description      : After initial access to field network, attacker moves laterally
+                       to compromise Battery Management System controller.
+    Attack Category  : Lateral Movement
+    MITRE ID         : T1021
+    MITRE Technique  : Remote Services
+    Stage Type       : Multi Stage
+    Severity         : High
+    Target Component : Battery Management System (192.168.1.40)
+    Status           : Scheduled
+    Scheduled Time   : 2024-02-20 03:00:00
+
+  Scenario 9:
+    Name             : Privilege Escalation on SCADA HMI
+    Description      : Attacker escalates privileges on SCADA HMI from operator
+                       level to administrator to gain full system control.
+    Attack Category  : Privilege Escalation
+    MITRE ID         : T1078
+    MITRE Technique  : Valid Accounts
+    Stage Type       : Multi Stage
+    Severity         : Critical
+    Target Component : SCADA HMI Station
+    Status           : Draft
+    Scheduled Time   : 2024-03-01 02:00:00
+
+  Scenario 10:
+    Name             : Command and Control via Covert Channel
+    Description      : Malware communicates with C2 server using covert DNS channel
+                       to exfiltrate operational data from the microgrid network.
+    Attack Category  : Command & Control
+    MITRE ID         : T1071
+    MITRE Technique  : Application Layer Protocol
+    Stage Type       : Multi Stage
+    Severity         : High
+    Target Component : Corporate IT Network Gateway
+    Status           : Completed
+    Scheduled Time   : 2024-01-28 04:00:00
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  SECTION 10 — ATTACK EVENTS (threat_scenarios_attackevent)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  [Scenario: DNP3 Replay Attack]
+  Event 1: Port Scan        | Src: 10.0.0.5    → Tgt: 192.168.1.10 | Detected: Yes | Sev: Low
+  Event 2: Replay Attack    | Src: 10.0.0.5    → Tgt: 192.168.1.10 | Detected: Yes | Sev: High
+  Event 3: Command Inject   | Src: 10.0.0.5    → Tgt: 192.168.1.20 | Detected: No  | Sev: Critical
+
+  [Scenario: False Data Injection]
+  Event 1: Recon Scan       | Src: 10.0.1.15   → Tgt: 192.168.2.10 | Detected: No  | Sev: Low
+  Event 2: Auth Bypass      | Src: 10.0.1.15   → Tgt: 192.168.2.10 | Detected: No  | Sev: High
+  Event 3: Data Inject      | Src: 10.0.1.15   → Tgt: 192.168.2.10 | Detected: Yes | Sev: Critical
+  Event 4: Cover Tracks     | Src: 10.0.1.15   → Tgt: 192.168.1.100| Detected: No  | Sev: Medium
+
+  [Scenario: DoS on SCADA]
+  Event 1: Botnet Activate  | Src: 203.0.113.5  → Tgt: 192.168.1.100| Detected: Yes | Sev: Critical
+  Event 2: UDP Flood        | Src: 203.0.113.5  → Tgt: 192.168.1.100| Detected: Yes | Sev: Critical
+
+  [Scenario: Network Reconnaissance]
+  Event 1: ICMP Sweep       | Src: 10.0.0.99   → Tgt: 192.168.1.0/24| Detected: Yes | Sev: Low
+  Event 2: Port Scan SYN    | Src: 10.0.0.99   → Tgt: 192.168.1.10  | Detected: Yes | Sev: Low
+  Event 3: Banner Grab      | Src: 10.0.0.99   → Tgt: 192.168.1.100 | Detected: No  | Sev: Low
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  SECTION 11 — SENSOR READINGS (data_monitoring_sensorreading)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  NOTE: 60 readings total. Sample of key readings shown below.
+  All readings collected via DNP3 protocol from field devices.
+
+  Normal Readings (is_anomaly = False):
+  ──────────────────────────────────────
+  Timestamp            | Protocol | Voltage  | Current | Freq  | Power  | PF    | Temp  | Anomaly
+  2024-01-15 08:00:00  | dnp3     | 414.80   | 98.50   | 50.02 | 148.50 | 0.980 | 28.5  | No
+  2024-01-15 08:05:00  | dnp3     | 415.20   | 99.10   | 49.98 | 149.80 | 0.982 | 29.1  | No
+  2024-01-15 08:10:00  | modbus   | 413.90   | 97.80   | 50.05 | 147.20 | 0.979 | 28.8  | No
+  2024-01-15 08:15:00  | dnp3     | 415.50   | 100.20  | 50.01 | 151.20 | 0.981 | 29.3  | No
+  2024-01-15 08:20:00  | iec61850 | 414.30   | 98.90   | 50.00 | 148.90 | 0.980 | 28.7  | No
+  2024-01-15 08:25:00  | dnp3     | 416.10   | 101.50  | 49.97 | 152.80 | 0.983 | 30.1  | No
+  2024-01-15 08:30:00  | modbus   | 415.00   | 99.00   | 50.00 | 149.50 | 0.981 | 29.0  | No
+  2024-01-15 08:35:00  | dnp3     | 414.70   | 98.30   | 50.03 | 147.90 | 0.979 | 28.6  | No
+
+  Anomaly Readings (is_anomaly = True — during attack simulation):
+  ──────────────────────────────────────────────────────────────────
+  Timestamp            | Protocol | Voltage  | Current | Freq  | Power  | PF    | Temp  | Anomaly | Score
+  2024-01-25 02:30:00  | dnp3     | 430.50   | 115.80  | 51.20 | 178.90 | 0.950 | 45.2  | YES     | 0.872
+  2024-01-25 02:31:00  | dnp3     | 388.20   |  82.30  | 48.70 | 118.30 | 0.920 | 46.8  | YES     | 0.934
+  2024-01-25 02:32:00  | dnp3     | 445.90   | 130.20  | 52.10 | 200.10 | 0.910 | 52.3  | YES     | 0.961
+  2024-01-25 02:35:00  | modbus   | 380.10   |  75.40  | 47.80 | 105.20 | 0.900 | 55.1  | YES     | 0.948
+  2024-01-25 02:40:00  | dnp3     | 450.30   | 135.60  | 52.80 | 215.40 | 0.890 | 62.7  | YES     | 0.987
+  2024-01-28 04:15:00  | iec61850 | 420.80   | 108.90  | 50.85 | 165.30 | 0.960 | 38.9  | YES     | 0.811
+  2024-02-01 00:05:00  | dnp3     | 385.60   |  78.20  | 48.30 | 112.40 | 0.915 | 42.1  | YES     | 0.856
+  2024-02-01 00:10:00  | dnp3     | 442.10   | 128.70  | 51.95 | 196.80 | 0.905 | 58.4  | YES     | 0.921
+
+  Summary:
+    Total Readings    : 60
+    Normal Readings   : 51
+    Anomaly Readings  : 9
+    Anomaly Rate      : 15%
+    Protocols Used    : DNP3 (40), Modbus (12), IEC 61850 (8)
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  SECTION 12 — DEVICE STATUS (data_monitoring_devicestatus)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  Device Name           | Type        | IP Address      | Status  | Uptime(h) | CPU% | Mem%
+  ----------------------|-------------|-----------------|---------|-----------|------|------
+  SCADA Server          | Server      | 192.168.1.100   | online  | 2184.5    | 45.2 | 62.8
+  Primary Controller    | Controller  | 192.168.1.10    | online  | 2184.5    | 12.4 | 28.5
+  Backup Controller     | Controller  | 192.168.1.11    | warning | 1096.2    | 68.9 | 74.3
+  Network Switch 1      | Switch      | 192.168.1.1     | online  | 4368.0    | 8.1  | 15.2
+  Network Switch 2      | Switch      | 192.168.1.2     | online  | 4368.0    | 7.9  | 14.8
+  HMI Station 1         | HMI         | 192.168.1.50    | online  | 720.3     | 35.6 | 52.1
+  HMI Station 2         | HMI         | 192.168.1.51    | online  | 480.7     | 28.9 | 45.6
+  Solar Inverter 1      | Inverter    | 192.168.2.10    | offline |   0.0     | 0.0  |  0.0
+  Solar Inverter 2      | Inverter    | 192.168.2.11    | online  | 1460.0    | 22.3 | 35.7
+  Wind Controller 1     | Controller  | 192.168.2.20    | online  | 2190.0    | 18.7 | 32.4
+  Battery BMS           | Controller  | 192.168.1.40    | warning | 876.5     | 55.3 | 68.9
+  Field Gateway         | Gateway     | 192.168.1.254   | online  | 8760.0    | 15.2 | 38.6
+  DNP3 RTU Unit 1       | RTU         | 192.168.3.10    | online  | 4380.0    | 5.1  | 12.3
+  DNP3 RTU Unit 2       | RTU         | 192.168.3.11    | error   | 0.0       | 0.0  |  0.0
+  Firewall Unit         | Firewall    | 192.168.1.253   | online  | 8760.0    | 32.1 | 41.5
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  SECTION 13 — IDS RULES (security_mgmt_idsrule)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  Rule 1:
+    Name       : DNP3 Replay Packet Detection
+    Type       : Signature-based
+    Threshold  : 0.90
+    Active     : Yes
+    Content    : alert dnp3 any any -> any 20000
+                 (msg:"DNP3 Replay Attack Detected";
+                  dnp3_func:3; threshold:type both,track by_src,count 5,seconds 10;
+                  sid:1001; rev:1;)
+
+  Rule 2:
+    Name       : Voltage Anomaly Threshold Rule
+    Type       : Anomaly-based
+    Threshold  : 0.85
+    Active     : Yes
+    Content    : if voltage > (nominal * 1.10) or voltage < (nominal * 0.90):
+                     generate_alert(severity='critical', msg='Voltage out of range')
+                 if abs(frequency - 50.0) > 0.5:
+                     generate_alert(severity='high', msg='Frequency deviation')
+
+  Rule 3:
+    Name       : Port Scan Detection Rule
+    Type       : Signature-based
+    Threshold  : 0.95
+    Active     : Yes
+    Content    : alert tcp any any -> 192.168.1.0/24 any
+                 (msg:"Port Scan Detected — OT Network";
+                  flags:S; threshold:type both,track by_src,count 20,seconds 1;
+                  sid:1002; rev:1;)
+
+  Rule 4:
+    Name       : Frequency Deviation Alert
+    Type       : Anomaly-based
+    Threshold  : 0.80
+    Active     : Yes
+    Content    : if abs(frequency - 50.0) > 1.0:
+                     generate_alert(severity='critical', msg='Critical freq deviation')
+                 elif abs(frequency - 50.0) > 0.5:
+                     generate_alert(severity='warning', msg='Minor freq deviation')
+
+  Rule 5:
+    Name       : SCADA Brute Force Detection
+    Type       : Signature-based
+    Threshold  : 0.92
+    Active     : Yes
+    Content    : alert tcp any any -> 192.168.1.100 20000
+                 (msg:"Possible Brute Force on SCADA";
+                  threshold:type threshold,track by_src,count 10,seconds 60;
+                  sid:1003; rev:1;)
+
+  Rule 6:
+    Name       : Unauthorized Protocol Detection
+    Type       : Hybrid
+    Threshold  : 0.88
+    Active     : Yes
+    Content    : alert ip any any -> 192.168.0.0/16 any
+                 (msg:"Unknown protocol on OT segment";
+                  ip_proto:!6; ip_proto:!17; ip_proto:!1;
+                  sid:1004; rev:1;)
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  SECTION 14 — ANOMALY DETECTION CONFIGS (security_mgmt_anomalydetectionconfig)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  Config 1:
+    Name          : Primary Anomaly Detector
+    Algorithm     : Isolation Forest
+    Contamination : 0.10  (expects 10% anomalies in training data)
+    Sensitivity   : 0.85
+    Active        : Yes
+
+  Config 2:
+    Name          : Secondary SVM Detector
+    Algorithm     : One-Class SVM
+    Contamination : 0.05
+    Sensitivity   : 0.90
+    Active        : Yes
+
+  Config 3:
+    Name          : LOF Network Monitor
+    Algorithm     : Local Outlier Factor
+    Contamination : 0.08
+    Sensitivity   : 0.82
+    Active        : No
+
+  Config 4:
+    Name          : Deep Anomaly Autoencoder
+    Algorithm     : Autoencoder
+    Contamination : 0.12
+    Sensitivity   : 0.95
+    Active        : Yes
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  SECTION 15 — REDUNDANCY MECHANISMS (security_mgmt_redundancymechanism)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  ID | Name                       | Type               | Primary               | Backup               | Recovery(s) | Enabled
+  ---|-----------------------------|--------------------|------------------------|----------------------|-------------|--------
+   1 | Controller Failover         | Failover           | Primary Controller    | Backup Controller    |  5          | Yes
+   2 | SCADA Data Replication      | Data Replication   | SCADA Server          | Backup SCADA Server  | 30          | Yes
+   3 | Battery Backup Power        | Backup Power       | Grid Power Supply     | Battery Storage 1    |  2          | Yes
+   4 | Network Load Balancing      | Load Balancing     | Network Switch 1      | Network Switch 2     |  1          | Yes
+   5 | Solar Failover to Diesel    | Failover           | Solar PV Array 1      | Diesel Generator 1   | 10          | Yes
+   6 | BMS Controller Failover     | Failover           | Battery BMS           | Secondary BMS        | 15          | Yes
+   7 | Hydro Bypass to Wind        | Failover           | Hydro Generator Unit  | Wind Turbine Unit 2  |  8          | No
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  SECTION 16 — SECURITY ALERTS (security_mgmt_securityalert)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  Alert 1:
+    Title       : CRITICAL — DNP3 Replay Attack Detected
+    Description : Multiple replayed DNP3 control packets received from unknown
+                  source IP. Possible unauthorized command injection attempt.
+    Severity    : Critical
+    Source IP   : 10.0.0.5
+    Target IP   : 192.168.1.10
+    Resolved    : Yes
+
+  Alert 2:
+    Title       : WARNING — Voltage Spike in Zone A
+    Description : Voltage reading exceeded safe threshold (+10%) on Solar PV Array 1.
+                  Reading: 430.5V vs nominal 415.0V.
+    Severity    : Warning
+    Source IP   : 192.168.2.10
+    Target IP   : 192.168.1.10
+    Resolved    : No
+
+  Alert 3:
+    Title       : INFO — Port Scan from External IP
+    Description : Sequential port scan detected originating from external IP address
+                  targeting SCADA server on port range 1-65535.
+    Severity    : Info
+    Source IP   : 203.0.113.45
+    Target IP   : 192.168.1.100
+    Resolved    : Yes
+
+  Alert 4:
+    Title       : CRITICAL — False Data Injection Attempt
+    Description : Sensor readings show statistically impossible values. Anomaly
+                  detector flagged 5 consecutive readings as injected data.
+    Severity    : Critical
+    Source IP   : 10.0.1.15
+    Target IP   : 192.168.2.10
+    Resolved    : No
+
+  Alert 5:
+    Title       : WARNING — Backup Controller High CPU
+    Description : Backup controller CPU usage at 68.9% and memory at 74.3%.
+                  Possible resource exhaustion or malware activity.
+    Severity    : Warning
+    Source IP   : 192.168.1.11
+    Target IP   : 192.168.1.11
+    Resolved    : No
+
+  Alert 6:
+    Title       : CRITICAL — DNP3 RTU Unit 2 Offline
+    Description : RTU Unit 2 at 192.168.3.11 is unreachable. Last seen 2 hours ago.
+                  Check physical connection and power supply.
+    Severity    : Critical
+    Source IP   : —
+    Target IP   : 192.168.3.11
+    Resolved    : No
+
+  Alert 7:
+    Title       : WARNING — Frequency Deviation on Wind Turbine
+    Description : Frequency reading of 51.2 Hz detected on Wind Turbine Unit 1.
+                  Acceptable range is 49.5–50.5 Hz.
+    Severity    : Warning
+    Source IP   : 192.168.2.20
+    Target IP   : 192.168.1.10
+    Resolved    : Yes
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  SECTION 17 — ANALYSIS RESULTS (analysis_analysisresult)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  Result 1:
+    Name              : Q1 2024 Correlation Analysis
+    Type              : Correlation Analysis
+    Linked Scenario   : DNP3 Replay Attack on Primary Controller
+    Summary           : Analysis of 60 sensor readings reveals 15% anomaly rate.
+                        Strong correlation (0.72) between replay attack events and
+                        voltage spikes. Attack pattern is sequential.
+    Correlation Score : 0.72
+    Risk Score        : 7.2
+    Attack Pattern    : Sequential lateral movement with voltage manipulation
+    Dependency Chain  : Recon → Port Scan → Credential Theft → Replay Attack
+    Recommendations   : Update IDS signatures, increase DNP3 packet validation,
+                        enable strict mode on primary controller.
+
+  Result 2:
+    Name              : Voltage Anomaly Pattern Study
+    Type              : Pattern Recognition
+    Linked Scenario   : False Data Injection into Sensor Readings
+    Summary           : Identified recurring voltage spike pattern every 5 minutes
+                        during attack window. Pattern matches known FDI signature.
+    Correlation Score : 0.45
+    Risk Score        : 4.5
+    Attack Pattern    : Periodic false data injection with 5-minute intervals
+    Dependency Chain  : Network Access → Sensor Compromise → Data Injection
+    Recommendations   : Implement sensor data validation and cross-verification
+                        between redundant sensors in all zones.
+
+  Result 3:
+    Name              : Multi-Stage Attack Dependency Map
+    Type              : Dependency Analysis
+    Linked Scenario   : Firmware Manipulation via Malicious Update
+    Summary           : High dependency (0.88) between initial recon phase and
+                        subsequent firmware manipulation. Attack chain requires
+                        6 stages across 3 network segments.
+    Correlation Score : 0.88
+    Risk Score        : 8.8
+    Attack Pattern    : Multi-vector coordinated attack with persistence mechanism
+    Dependency Chain  : Phishing → Credential → Network Access → Firmware Update
+    Recommendations   : Implement code-signing for all firmware updates. Deploy
+                        network segmentation between IT and OT zones.
+
+  Result 4:
+    Name              : Statistical Baseline Analysis
+    Type              : Statistical Analysis
+    Linked Scenario   : Network Reconnaissance — Port Scanning
+    Summary           : Statistical analysis of 60 readings establishes normal
+                        baseline: V=415±3V, F=50±0.1Hz, P=148±10kW.
+                        9 readings exceed 3-sigma threshold.
+    Correlation Score : 0.31
+    Risk Score        : 3.1
+    Attack Pattern    : Low-intensity slow reconnaissance — evading IDS
+    Dependency Chain  : ICMP Sweep → SYN Scan → Banner Grab → Target Selection
+    Recommendations   : Lower IDS detection thresholds for OT segment.
+                        Enable logging for all ICMP and SYN packets.
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  SECTION 18 — ATTACK PATTERNS (analysis_attackpattern)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  Pattern 1:
+    Name          : Sequential Lateral Movement
+    Code          : PAT-LM-001
+    Description   : Attacker moves sequentially from one device to the next
+                    using stolen credentials or exploited vulnerabilities.
+    Frequency     : 12
+    Avg Severity  : 7.8
+
+  Pattern 2:
+    Name          : Periodic False Data Injection
+    Code          : PAT-FDI-001
+    Description   : False sensor readings injected at regular intervals to
+                    avoid statistical anomaly detection by baseline systems.
+    Frequency     : 9
+    Avg Severity  : 8.5
+
+  Pattern 3:
+    Name          : Slow Port Reconnaissance
+    Code          : PAT-RECON-001
+    Description   : Low-rate port scanning spread over long time periods to
+                    evade rate-based intrusion detection systems.
+    Frequency     : 18
+    Avg Severity  : 3.2
+
+  Pattern 4:
+    Name          : Coordinated Multi-Vector Attack
+    Code          : PAT-MV-001
+    Description   : Simultaneous attacks on multiple entry points to overwhelm
+                    defenders and bypass segmented security controls.
+    Frequency     : 5
+    Avg Severity  : 9.1
+
+  Pattern 5:
+    Name          : DNP3 Packet Replay
+    Code          : PAT-DNP3-001
+    Description   : Capture and replay of legitimate DNP3 control packets to
+                    issue unauthorized commands to field controllers.
+    Frequency     : 7
+    Avg Severity  : 8.0
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  SECTION 19 — REPORTS (reports_report)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  Report 1:
+    Title         : Q1 2024 Security Incident Report
+    Type          : Security Report
+    Format        : PDF
+    Generated By  : admin
+    Include       : Attacks=Yes, Monitoring=Yes, Analysis=Yes
+
+  Report 2:
+    Title         : January 2024 Performance Report
+    Type          : Performance Report
+    Format        : CSV
+    Generated By  : admin
+    Include       : Attacks=No, Monitoring=Yes, Analysis=Yes
+
+  Report 3:
+    Title         : DNP3 Attack Analysis Report
+    Type          : Attack Analysis Report
+    Format        : PDF
+    Generated By  : analyst01
+    Include       : Attacks=Yes, Monitoring=Yes, Analysis=Yes
+
+  Report 4:
+    Title         : System Resilience Assessment Q1
+    Type          : Resilience Report
+    Format        : PDF
+    Generated By  : admin
+    Include       : Attacks=Yes, Monitoring=Yes, Analysis=Yes
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  HOW TO LOAD THIS DATA
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  Method 1 — Automated (Recommended):
+    Run the generate_data.py script provided with the project.
+    Command: python generate_data.py
+    This auto-inserts all data above into the MySQL database.
+
+  Method 2 — Django Admin Panel:
+    1. Go to http://127.0.0.1:8000/admin/
+    2. Login: admin / Admin@123
+    3. Add each record manually using the admin forms.
+
+  Method 3 — Direct MySQL Insert:
+    Login to MySQL and run INSERT statements based on the data above.
+    Example:
+      INSERT INTO microgrid_config_distributedgenerator
+        (name, dg_type, rated_power_kw, voltage_v, frequency_hz, location, status)
+      VALUES
+        ('Solar PV Array 1', 'solar', 150.00, 415.0, 50.0, 'Zone A - North Campus', 'active');
+
+================================================================================
+  END OF SAMPLE DATA FILE
+================================================================================

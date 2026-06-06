@@ -1,0 +1,105 @@
+{% extends 'base.html' %}
+{% block title %}Security Management{% endblock %}
+{% block page_title %}<i class="fas fa-lock me-2" style="color:var(--danger)"></i>Security Management{% endblock %}
+{% block content %}
+<div class="row g-3 mb-4">
+    <div class="col-md-3"><div class="stat-card blue"><div class="stat-icon blue"><i class="fas fa-shield"></i></div><div class="stat-value">{{ stats.active_rules }}</div><div class="stat-label">Active IDS Rules</div></div></div>
+    <div class="col-md-3"><div class="stat-card purple"><div class="stat-icon purple"><i class="fas fa-brain"></i></div><div class="stat-value">{{ stats.active_configs }}</div><div class="stat-label">Anomaly Detectors</div></div></div>
+    <div class="col-md-3"><div class="stat-card green"><div class="stat-icon green"><i class="fas fa-copy"></i></div><div class="stat-value">{{ stats.active_redundancies }}</div><div class="stat-label">Redundancies</div></div></div>
+    <div class="col-md-3"><div class="stat-card orange"><div class="stat-icon orange"><i class="fas fa-bell"></i></div><div class="stat-value">{{ stats.unresolved_alerts }}</div><div class="stat-label">Active Alerts</div></div></div>
+</div>
+
+<!-- Alerts -->
+{% if alerts %}
+<div class="card-cyber mb-4">
+    <div class="card-header"><i class="fas fa-bell pulse" style="color:var(--danger)"></i>Active Security Alerts</div>
+    <div class="card-body p-0">
+        <table class="table table-cyber mb-0">
+            <thead><tr><th>Alert</th><th>Severity</th><th>Source IP</th><th>Target IP</th><th>Time</th><th>Action</th></tr></thead>
+            <tbody>
+            {% for a in alerts %}
+            <tr>
+                <td><strong>{{ a.title }}</strong><br><small style="color:var(--text-muted)">{{ a.description|truncatechars:60 }}</small></td>
+                <td><span class="status-badge {% if a.severity == 'critical' %}status-danger{% elif a.severity == 'warning' %}status-warning{% else %}status-inactive{% endif %}">{{ a.get_severity_display }}</span></td>
+                <td>{{ a.source_ip|default:"—" }}</td>
+                <td>{{ a.target_ip|default:"—" }}</td>
+                <td>{{ a.created_at|date:"d M, H:i" }}</td>
+                <td><a href="{% url 'security_mgmt:resolve_alert' a.pk %}" class="btn btn-sm" style="background:rgba(16,185,129,0.15);color:var(--success);border:1px solid var(--success)"><i class="fas fa-check me-1"></i>Resolve</a></td>
+            </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endif %}
+
+<div class="d-flex gap-2 mb-4 flex-wrap">
+    <a href="{% url 'security_mgmt:add_ids' %}" class="btn-cyber btn"><i class="fas fa-plus me-2"></i>Add IDS Rule</a>
+    <a href="{% url 'security_mgmt:add_anomaly' %}" class="btn btn-outline-cyber"><i class="fas fa-brain me-2"></i>Add Anomaly Config</a>
+    <a href="{% url 'security_mgmt:add_redundancy' %}" class="btn btn-outline-cyber" style="color:var(--success);border-color:var(--success)"><i class="fas fa-copy me-2"></i>Add Redundancy</a>
+</div>
+
+<!-- IDS Rules -->
+<div class="card-cyber mb-4">
+    <div class="card-header"><i class="fas fa-shield" style="color:var(--primary)"></i>IDS Rules ({{ ids_rules.count }})</div>
+    <div class="card-body p-0">
+        <table class="table table-cyber mb-0">
+            <thead><tr><th>Name</th><th>Type</th><th>Threshold</th><th>Status</th><th>Created</th></tr></thead>
+            <tbody>
+            {% for r in ids_rules %}
+            <tr>
+                <td><strong>{{ r.name }}</strong></td>
+                <td>{{ r.get_rule_type_display }}</td>
+                <td>{{ r.threshold }}</td>
+                <td><span class="status-badge {% if r.is_active %}status-active{% else %}status-inactive{% endif %}">{% if r.is_active %}Active{% else %}Inactive{% endif %}</span></td>
+                <td>{{ r.created_at|date:"d M Y" }}</td>
+            </tr>
+            {% empty %}<tr><td colspan="5" class="text-center py-3" style="color:var(--text-muted)">No IDS rules configured</td></tr>{% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Anomaly Configs -->
+<div class="card-cyber mb-4">
+    <div class="card-header"><i class="fas fa-brain" style="color:var(--accent)"></i>Anomaly Detection Configs</div>
+    <div class="card-body p-0">
+        <table class="table table-cyber mb-0">
+            <thead><tr><th>Name</th><th>Algorithm</th><th>Contamination</th><th>Sensitivity</th><th>Status</th></tr></thead>
+            <tbody>
+            {% for c in anomaly_configs %}
+            <tr>
+                <td><strong>{{ c.name }}</strong></td>
+                <td>{{ c.get_algorithm_display }}</td>
+                <td>{{ c.contamination }}</td>
+                <td>{{ c.sensitivity }}</td>
+                <td><span class="status-badge {% if c.is_active %}status-active{% else %}status-inactive{% endif %}">{% if c.is_active %}Active{% else %}Inactive{% endif %}</span></td>
+            </tr>
+            {% empty %}<tr><td colspan="5" class="text-center py-3" style="color:var(--text-muted)">No anomaly configs</td></tr>{% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Redundancy -->
+<div class="card-cyber">
+    <div class="card-header"><i class="fas fa-copy" style="color:var(--success)"></i>Redundancy Mechanisms</div>
+    <div class="card-body p-0">
+        <table class="table table-cyber mb-0">
+            <thead><tr><th>Name</th><th>Type</th><th>Primary</th><th>Backup</th><th>Recovery (s)</th><th>Status</th></tr></thead>
+            <tbody>
+            {% for r in redundancies %}
+            <tr>
+                <td><strong>{{ r.name }}</strong></td>
+                <td>{{ r.get_mechanism_type_display }}</td>
+                <td>{{ r.primary_component }}</td>
+                <td>{{ r.backup_component }}</td>
+                <td>{{ r.recovery_time_seconds }}</td>
+                <td><span class="status-badge {% if r.is_enabled %}status-active{% else %}status-inactive{% endif %}">{% if r.is_enabled %}Enabled{% else %}Disabled{% endif %}</span></td>
+            </tr>
+            {% empty %}<tr><td colspan="6" class="text-center py-3" style="color:var(--text-muted)">No redundancy mechanisms</td></tr>{% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

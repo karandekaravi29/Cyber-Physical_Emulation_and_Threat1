@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}MicroGrid CyberShield{% endblock %}</title>
+    {% load static %}
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Exo+2:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #00d4ff;
+            --secondary: #ff6b35;
+            --accent: #7c3aed;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --dark-bg: #0a0e1a;
+            --card-bg: #0f1628;
+            --sidebar-bg: #080d1a;
+            --border: #1e2d4a;
+            --text-primary: #e2e8f0;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+            --glow: 0 0 20px rgba(0,212,255,0.3);
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Exo 2', sans-serif;
+            background: var(--dark-bg);
+            color: var(--text-primary);
+            min-height: 100vh;
+        }
+        /* Sidebar */
+        .sidebar {
+            position: fixed; top: 0; left: 0;
+            width: 260px; height: 100vh;
+            background: var(--sidebar-bg);
+            border-right: 1px solid var(--border);
+            z-index: 1000;
+            overflow-y: auto;
+            transition: all 0.3s;
+        }
+        .sidebar-brand {
+            padding: 20px;
+            border-bottom: 1px solid var(--border);
+            display: flex; align-items: center; gap: 12px;
+        }
+        .brand-icon {
+            width: 40px; height: 40px;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            border-radius: 10px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 18px; color: white;
+        }
+        .brand-text { font-family: 'Rajdhani', sans-serif; font-size: 18px; font-weight: 700; color: var(--primary); }
+        .brand-sub { font-size: 11px; color: var(--text-muted); }
+        .sidebar-nav { padding: 15px 0; }
+        .nav-section-title {
+            padding: 8px 20px 4px;
+            font-size: 10px; font-weight: 600;
+            text-transform: uppercase; letter-spacing: 1.5px;
+            color: var(--text-muted);
+        }
+        .sidebar-link {
+            display: flex; align-items: center; gap: 12px;
+            padding: 10px 20px;
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 14px; font-weight: 500;
+            border-left: 3px solid transparent;
+            transition: all 0.2s;
+        }
+        .sidebar-link:hover, .sidebar-link.active {
+            color: var(--primary);
+            background: rgba(0,212,255,0.06);
+            border-left-color: var(--primary);
+        }
+        .sidebar-link i { width: 18px; text-align: center; font-size: 14px; }
+        /* Main Content */
+        .main-content {
+            margin-left: 260px;
+            min-height: 100vh;
+            display: flex; flex-direction: column;
+        }
+        .topbar {
+            background: var(--card-bg);
+            border-bottom: 1px solid var(--border);
+            padding: 12px 24px;
+            display: flex; align-items: center; justify-content: space-between;
+            position: sticky; top: 0; z-index: 900;
+        }
+        .topbar-title { font-family: 'Rajdhani', sans-serif; font-size: 20px; font-weight: 600; }
+        .topbar-right { display: flex; align-items: center; gap: 16px; }
+        .badge-role {
+            padding: 4px 12px; border-radius: 20px; font-size: 11px; font-weight: 600;
+            text-transform: uppercase; letter-spacing: 1px;
+        }
+        .badge-admin { background: rgba(124,58,237,0.2); color: var(--accent); border: 1px solid var(--accent); }
+        .badge-user { background: rgba(0,212,255,0.2); color: var(--primary); border: 1px solid var(--primary); }
+        .page-content { padding: 24px; flex: 1; }
+        /* Cards */
+        .card-cyber {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            overflow: hidden;
+        }
+        .card-cyber .card-header {
+            background: rgba(0,212,255,0.05);
+            border-bottom: 1px solid var(--border);
+            padding: 14px 20px;
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 16px; font-weight: 600;
+            display: flex; align-items: center; gap: 10px;
+        }
+        .card-cyber .card-body { padding: 20px; }
+        /* Stats */
+        .stat-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+            position: relative; overflow: hidden;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .stat-card:hover { transform: translateY(-2px); box-shadow: var(--glow); }
+        .stat-card::before {
+            content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+        }
+        .stat-card.blue::before { background: linear-gradient(90deg, var(--primary), #0066ff); }
+        .stat-card.orange::before { background: linear-gradient(90deg, var(--secondary), #ff4500); }
+        .stat-card.purple::before { background: linear-gradient(90deg, var(--accent), #9f7aea); }
+        .stat-card.green::before { background: linear-gradient(90deg, var(--success), #059669); }
+        .stat-icon {
+            width: 48px; height: 48px; border-radius: 10px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 20px; margin-bottom: 12px;
+        }
+        .stat-icon.blue { background: rgba(0,212,255,0.15); color: var(--primary); }
+        .stat-icon.orange { background: rgba(255,107,53,0.15); color: var(--secondary); }
+        .stat-icon.purple { background: rgba(124,58,237,0.15); color: var(--accent); }
+        .stat-icon.green { background: rgba(16,185,129,0.15); color: var(--success); }
+        .stat-value { font-family: 'Rajdhani', sans-serif; font-size: 28px; font-weight: 700; }
+        .stat-label { font-size: 12px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; }
+        /* Tables */
+        .table-cyber { color: var(--text-primary); }
+        .table-cyber thead th {
+            background: rgba(0,212,255,0.08);
+            color: var(--primary); font-size: 11px;
+            text-transform: uppercase; letter-spacing: 1px;
+            border-color: var(--border); padding: 12px 16px;
+            font-family: 'Rajdhani', sans-serif; font-weight: 600;
+        }
+        .table-cyber tbody td { border-color: var(--border); padding: 12px 16px; font-size: 13px; vertical-align: middle; }
+        .table-cyber tbody tr:hover { background: rgba(0,212,255,0.04); }
+        /* Forms */
+        .form-control, .form-select {
+            background: #0d1526 !important;
+            border: 1px solid var(--border) !important;
+            color: var(--text-primary) !important;
+            border-radius: 8px !important;
+            padding: 10px 14px !important;
+            font-size: 14px !important;
+        }
+        .form-control:focus, .form-select:focus {
+            border-color: var(--primary) !important;
+            box-shadow: 0 0 0 3px rgba(0,212,255,0.15) !important;
+        }
+        .form-label { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.8px; color: var(--text-secondary); margin-bottom: 6px; }
+        /* Buttons */
+        .btn-cyber {
+            background: linear-gradient(135deg, var(--primary), #0066ff);
+            color: #000; border: none; border-radius: 8px;
+            padding: 9px 20px; font-size: 13px; font-weight: 600;
+            letter-spacing: 0.5px; transition: all 0.2s;
+        }
+        .btn-cyber:hover { transform: translateY(-1px); box-shadow: 0 4px 20px rgba(0,212,255,0.4); color: #000; }
+        .btn-danger-cyber {
+            background: rgba(239,68,68,0.15); color: var(--danger);
+            border: 1px solid var(--danger); border-radius: 8px;
+            padding: 9px 20px; font-size: 13px; font-weight: 600;
+        }
+        .btn-danger-cyber:hover { background: var(--danger); color: white; }
+        .btn-outline-cyber {
+            background: transparent; color: var(--primary);
+            border: 1px solid var(--primary); border-radius: 8px;
+            padding: 9px 20px; font-size: 13px; font-weight: 600;
+        }
+        .btn-outline-cyber:hover { background: var(--primary); color: #000; }
+        /* Badges */
+        .status-badge {
+            padding: 3px 10px; border-radius: 20px;
+            font-size: 11px; font-weight: 600; letter-spacing: 0.5px;
+        }
+        .status-active { background: rgba(16,185,129,0.15); color: var(--success); border: 1px solid var(--success); }
+        .status-inactive { background: rgba(100,116,139,0.15); color: var(--text-muted); border: 1px solid var(--text-muted); }
+        .status-warning { background: rgba(245,158,11,0.15); color: var(--warning); border: 1px solid var(--warning); }
+        .status-danger { background: rgba(239,68,68,0.15); color: var(--danger); border: 1px solid var(--danger); }
+        /* Alerts */
+        .alert-cyber {
+            border-radius: 10px; border: none; padding: 14px 18px;
+            font-size: 13px; display: flex; align-items: center; gap: 10px;
+        }
+        .alert-cyber.success { background: rgba(16,185,129,0.15); color: var(--success); border-left: 4px solid var(--success); }
+        .alert-cyber.danger { background: rgba(239,68,68,0.15); color: var(--danger); border-left: 4px solid var(--danger); }
+        .alert-cyber.warning { background: rgba(245,158,11,0.15); color: var(--warning); border-left: 4px solid var(--warning); }
+        /* Scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: var(--dark-bg); }
+        ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--primary); }
+        /* Modal */
+        .modal-content { background: var(--card-bg); border: 1px solid var(--border); border-radius: 12px; color: var(--text-primary); }
+        .modal-header { border-bottom: 1px solid var(--border); padding: 16px 24px; }
+        .modal-footer { border-top: 1px solid var(--border); }
+        .btn-close { filter: invert(1); }
+        /* Pulse animation */
+        @keyframes pulse { 0%,100% { opacity:1; } 50% { opacity:0.5; } }
+        .pulse { animation: pulse 2s infinite; }
+        /* Glow line */
+        .glow-line { height: 1px; background: linear-gradient(90deg, transparent, var(--primary), transparent); margin: 16px 0; }
+    </style>
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+{% if user.is_authenticated %}
+<div class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+        <div class="brand-icon"><i class="fas fa-shield-halved"></i></div>
+        <div>
+            <div class="brand-text">CyberShield</div>
+            <div class="brand-sub">MicroGrid Security</div>
+        </div>
+    </div>
+    <nav class="sidebar-nav">
+        <div class="nav-section-title">Overview</div>
+        <a href="{% url 'dashboard:index' %}" class="sidebar-link {% if request.resolver_match.app_name == 'dashboard' %}active{% endif %}">
+            <i class="fas fa-gauge-high"></i> Dashboard
+        </a>
+        {% if user.is_staff %}
+        <div class="nav-section-title">Admin Controls</div>
+        <a href="{% url 'microgrid_config:list' %}" class="sidebar-link {% if request.resolver_match.app_name == 'microgrid_config' %}active{% endif %}">
+            <i class="fas fa-solar-panel"></i> Microgrid Config
+        </a>
+        <a href="{% url 'cyber_network:list' %}" class="sidebar-link {% if request.resolver_match.app_name == 'cyber_network' %}active{% endif %}">
+            <i class="fas fa-network-wired"></i> Cyber Network
+        </a>
+        <a href="{% url 'threat_scenarios:list' %}" class="sidebar-link {% if request.resolver_match.app_name == 'threat_scenarios' %}active{% endif %}">
+            <i class="fas fa-skull-crossbones"></i> Threat Scenarios
+        </a>
+        <a href="{% url 'data_monitoring:list' %}" class="sidebar-link {% if request.resolver_match.app_name == 'data_monitoring' %}active{% endif %}">
+            <i class="fas fa-chart-line"></i> Data Monitoring
+        </a>
+        <a href="{% url 'analysis:index' %}" class="sidebar-link {% if request.resolver_match.app_name == 'analysis' %}active{% endif %}">
+            <i class="fas fa-magnifying-glass-chart"></i> Analysis
+        </a>
+        <a href="{% url 'security_mgmt:index' %}" class="sidebar-link {% if request.resolver_match.app_name == 'security_mgmt' %}active{% endif %}">
+            <i class="fas fa-lock"></i> Security Mgmt
+        </a>
+        <a href="{% url 'reports:index' %}" class="sidebar-link {% if request.resolver_match.app_name == 'reports' %}active{% endif %}">
+            <i class="fas fa-file-shield"></i> Reports
+        </a>
+        <a href="{% url 'threat_scenarios:history' %}" class="sidebar-link">
+            <i class="fas fa-clock-rotate-left"></i> Attack History
+        </a>
+        <a href="{% url 'security_mgmt:alerts' %}" class="sidebar-link">
+            <i class="fas fa-bell"></i> Attack Alerts
+        </a>
+        <a href="{% url 'accounts:manage_users' %}" class="sidebar-link">
+            <i class="fas fa-users-gear"></i> Manage Users
+        </a>
+        <a href="{% url 'analysis:patterns' %}" class="sidebar-link">
+            <i class="fas fa-diagram-project"></i> Attack Patterns
+        </a>
+        {% else %}
+        <div class="nav-section-title">User Panel</div>
+        <a href="{% url 'microgrid_config:list' %}" class="sidebar-link">
+            <i class="fas fa-solar-panel"></i> View Microgrid
+        </a>
+        <a href="{% url 'threat_scenarios:list' %}" class="sidebar-link">
+            <i class="fas fa-eye"></i> Simulation Results
+        </a>
+        <a href="{% url 'data_monitoring:list' %}" class="sidebar-link">
+            <i class="fas fa-chart-line"></i> System Data
+        </a>
+        <a href="{% url 'analysis:index' %}" class="sidebar-link">
+            <i class="fas fa-magnifying-glass-chart"></i> Analysis
+        </a>
+        <a href="{% url 'reports:index' %}" class="sidebar-link">
+            <i class="fas fa-file-shield"></i> Reports
+        </a>
+        <a href="{% url 'threat_scenarios:history' %}" class="sidebar-link">
+            <i class="fas fa-clock-rotate-left"></i> Attack History
+        </a>
+        <a href="{% url 'security_mgmt:alerts' %}" class="sidebar-link">
+            <i class="fas fa-bell"></i> Attack Alerts
+        </a>
+        <a href="{% url 'analysis:patterns' %}" class="sidebar-link">
+            <i class="fas fa-diagram-project"></i> Attack Patterns
+        </a>
+        {% endif %}
+        <div class="nav-section-title">Account</div>
+        <a href="{% url 'accounts:logout' %}" class="sidebar-link">
+            <i class="fas fa-right-from-bracket"></i> Logout
+        </a>
+    </nav>
+</div>
+<div class="main-content">
+    <div class="topbar">
+        <div class="topbar-title">{% block page_title %}Dashboard{% endblock %}</div>
+        <div class="topbar-right">
+            <span class="badge-role {% if user.is_staff %}badge-admin{% else %}badge-user{% endif %}">
+                {% if user.is_staff %}Admin{% else %}User{% endif %}
+            </span>
+            <span style="font-size:13px; color:var(--text-secondary);">
+                <i class="fas fa-user-circle me-1"></i>{{ user.username }}
+            </span>
+        </div>
+    </div>
+    <div class="page-content">
+        {% if messages %}
+        {% for msg in messages %}
+        <div class="alert-cyber {% if msg.tags == 'success' %}success{% elif msg.tags == 'error' %}danger{% else %}warning{% endif %} mb-3">
+            <i class="fas {% if msg.tags == 'success' %}fa-check-circle{% elif msg.tags == 'error' %}fa-exclamation-circle{% else %}fa-triangle-exclamation{% endif %}"></i>
+            {{ msg }}
+        </div>
+        {% endfor %}
+        {% endif %}
+        {% block content %}{% endblock %}
+    </div>
+</div>
+{% else %}
+{% block auth_content %}{% endblock %}
+{% endif %}
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

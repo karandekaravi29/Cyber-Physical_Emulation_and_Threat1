@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+{% block title %}Manage Users{% endblock %}
+{% block page_title %}<i class="fas fa-users-gear me-2" style="color:var(--primary)"></i>Manage Users{% endblock %}
+{% block content %}
+<div class="card-cyber">
+    <div class="card-header"><i class="fas fa-users" style="color:var(--primary)"></i>User Permissions</div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+        <table class="table table-cyber mb-0">
+            <thead>
+                <tr>
+                    <th>Username</th>
+                    <th>Email</th>
+                    <th>Organization</th>
+                    <th>Joined</th>
+                    <th>Download Reports</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for u in users %}
+            <tr>
+                <td><strong>{{ u.username }}</strong></td>
+                <td>{{ u.email }}</td>
+                <td>{{ u.profile.organization|default:"—" }}</td>
+                <td>{{ u.date_joined|date:"d M Y" }}</td>
+                <td>
+                    <span class="status-badge {% if u.profile.can_download_reports %}status-active{% else %}status-inactive{% endif %}">
+                        {% if u.profile.can_download_reports %}Allowed{% else %}Denied{% endif %}
+                    </span>
+                </td>
+                <td>
+                    <a href="{% url 'accounts:toggle_download' u.pk %}"
+                       class="btn btn-sm"
+                       style="background:rgba(0,212,255,0.15);color:var(--primary);border:1px solid var(--primary)">
+                        <i class="fas fa-toggle-{% if u.profile.can_download_reports %}on{% else %}off{% endif %} me-1"></i>
+                        Toggle
+                    </a>
+                </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="6" class="text-center py-4" style="color:var(--text-muted)">No regular users registered</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

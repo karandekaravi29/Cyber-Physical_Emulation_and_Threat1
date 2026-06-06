@@ -1,0 +1,169 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard{% endblock %}
+{% block page_title %}<i class="fas fa-gauge-high me-2" style="color:var(--primary)"></i>System Dashboard{% endblock %}
+{% block content %}
+<!-- Stats Row 1 -->
+<div class="row g-3 mb-4">
+    <div class="col-md-3 col-6"><div class="stat-card blue"><div class="stat-icon blue"><i class="fas fa-solar-panel"></i></div><div class="stat-value">{{ dg_count }}</div><div class="stat-label">Generators</div></div></div>
+    <div class="col-md-3 col-6"><div class="stat-card orange"><div class="stat-icon orange"><i class="fas fa-skull-crossbones"></i></div><div class="stat-value">{{ scenario_count }}</div><div class="stat-label">Threat Scenarios</div></div></div>
+    <div class="col-md-3 col-6"><div class="stat-card purple"><div class="stat-icon purple"><i class="fas fa-triangle-exclamation"></i></div><div class="stat-value">{{ anomaly_count }}</div><div class="stat-label">Anomalies</div></div></div>
+    <div class="col-md-3 col-6"><div class="stat-card green"><div class="stat-icon green"><i class="fas fa-bell"></i></div><div class="stat-value">{{ alert_count }}</div><div class="stat-label">Active Alerts</div></div></div>
+</div>
+<div class="row g-3 mb-4">
+    <div class="col-md-3 col-6"><div class="stat-card blue"><div class="stat-icon blue"><i class="fas fa-plug"></i></div><div class="stat-value">{{ load_count }}</div><div class="stat-label">Loads</div></div></div>
+    <div class="col-md-3 col-6"><div class="stat-card orange"><div class="stat-icon orange"><i class="fas fa-microchip"></i></div><div class="stat-value">{{ controller_count }}</div><div class="stat-label">Controllers</div></div></div>
+    <div class="col-md-3 col-6"><div class="stat-card purple"><div class="stat-icon purple"><i class="fas fa-database"></i></div><div class="stat-value">{{ reading_count }}</div><div class="stat-label">Sensor Readings</div></div></div>
+    <div class="col-md-3 col-6"><div class="stat-card green"><div class="stat-icon green"><i class="fas fa-file-shield"></i></div><div class="stat-value">{{ report_count }}</div><div class="stat-label">Reports</div></div></div>
+</div>
+
+<!-- Charts Row -->
+<div class="row g-4 mb-4">
+    <div class="col-lg-8">
+        <div class="card-cyber h-100">
+            <div class="card-header"><i class="fas fa-chart-line" style="color:var(--primary)"></i>Live Power & Voltage Trend</div>
+            <div class="card-body"><canvas id="liveChart" height="110"></canvas></div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card-cyber h-100">
+            <div class="card-header"><i class="fas fa-chart-pie" style="color:var(--secondary)"></i>Attack Severity</div>
+            <div class="card-body d-flex align-items-center justify-content-center"><canvas id="severityChart" height="200"></canvas></div>
+        </div>
+    </div>
+</div>
+
+<!-- Resilience Metrics -->
+<div class="row g-3 mb-4">
+    <div class="col-12">
+        <div class="card-cyber">
+            <div class="card-header">
+                <i class="fas fa-heart-pulse" style="color:var(--success)"></i>System Resilience Metrics
+            </div>
+            <div class="card-body">
+                <div class="row g-4">
+                    <div class="col-md-3 text-center">
+                        <div style="font-family:'Rajdhani',sans-serif;font-size:36px;font-weight:700;color:var(--success)">{{ uptime_pct }}%</div>
+                        <div style="font-size:12px;color:var(--text-muted);text-transform:uppercase;letter-spacing:1px">Device Uptime</div>
+                        <div style="height:4px;background:var(--border);border-radius:2px;margin-top:8px">
+                            <div style="height:100%;width:{{ uptime_pct }}%;background:var(--success);border-radius:2px;transition:width 1s"></div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 text-center">
+                        <div style="font-family:'Rajdhani',sans-serif;font-size:36px;font-weight:700;color:var(--warning)">{{ mttr }} <span style="font-size:14px">min</span></div>
+                        <div style="font-size:12px;color:var(--text-muted);text-transform:uppercase;letter-spacing:1px">Mean Time to Resolve</div>
+                    </div>
+                    <div class="col-md-3 text-center">
+                        <div style="font-family:'Rajdhani',sans-serif;font-size:36px;font-weight:700;color:var(--primary)">{{ online_devices }}</div>
+                        <div style="font-size:12px;color:var(--text-muted);text-transform:uppercase;letter-spacing:1px">Devices Online</div>
+                    </div>
+                    <div class="col-md-3 text-center">
+                        <div style="font-family:'Rajdhani',sans-serif;font-size:36px;font-weight:700;color:{% if anomaly_count > 0 %}var(--danger){% else %}var(--success){% endif %}">{{ anomaly_count }}</div>
+                        <div style="font-size:12px;color:var(--text-muted);text-transform:uppercase;letter-spacing:1px">Anomalies Detected</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Alerts & Scenarios -->
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="card-cyber">
+            <div class="card-header">
+                <i class="fas fa-bell pulse" style="color:var(--danger)"></i>Recent Alerts
+                <a href="{% url 'security_mgmt:index' %}" class="ms-auto" style="font-size:12px;color:var(--primary);text-decoration:none">View All →</a>
+            </div>
+            <div class="card-body p-0">
+                {% for a in recent_alerts %}
+                <div style="padding:12px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px">
+                    <div style="width:8px;height:8px;border-radius:50%;background:{% if a.severity == 'critical' %}var(--danger){% elif a.severity == 'warning' %}var(--warning){% else %}var(--text-muted){% endif %}"></div>
+                    <div style="flex:1">
+                        <div style="font-size:13px;font-weight:600">{{ a.title }}</div>
+                        <div style="font-size:11px;color:var(--text-muted)">{{ a.created_at|date:"d M, H:i" }}</div>
+                    </div>
+                    <span class="status-badge {% if a.severity == 'critical' %}status-danger{% elif a.severity == 'warning' %}status-warning{% else %}status-inactive{% endif %}">{{ a.get_severity_display }}</span>
+                </div>
+                {% empty %}
+                <div class="text-center py-4" style="color:var(--text-muted)"><i class="fas fa-shield-check fa-2x mb-2 d-block" style="color:var(--success)"></i>No active alerts</div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card-cyber">
+            <div class="card-header">
+                <i class="fas fa-crosshairs" style="color:var(--accent)"></i>Recent Threat Scenarios
+                <a href="{% url 'threat_scenarios:list' %}" class="ms-auto" style="font-size:12px;color:var(--primary);text-decoration:none">View All →</a>
+            </div>
+            <div class="card-body p-0">
+                {% for s in recent_scenarios %}
+                <div style="padding:12px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px">
+                    <div style="width:36px;height:36px;border-radius:8px;background:rgba(124,58,237,0.15);display:flex;align-items:center;justify-content:center;color:var(--accent);font-size:12px;font-weight:700;flex-shrink:0">{{ s.mitre_technique_id }}</div>
+                    <div style="flex:1">
+                        <div style="font-size:13px;font-weight:600">{{ s.name|truncatechars:35 }}</div>
+                        <div style="font-size:11px;color:var(--text-muted)">{{ s.get_attack_category_display }}</div>
+                    </div>
+                    <span class="status-badge {% if s.severity == 'critical' %}status-danger{% elif s.severity == 'high' %}status-warning{% else %}status-inactive{% endif %}">{{ s.get_severity_display }}</span>
+                </div>
+                {% empty %}
+                <div class="text-center py-4" style="color:var(--text-muted)"><i class="fas fa-inbox fa-2x mb-2 d-block"></i>No scenarios configured</div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+const readingsData = {{ readings_chart|safe }};
+const severityData = {{ severity_data|safe }};
+
+// Live Chart
+const liveCtx = document.getElementById('liveChart').getContext('2d');
+new Chart(liveCtx, {
+    type: 'line',
+    data: {
+        labels: readingsData.map(r => r.time),
+        datasets: [
+            {
+                label: 'Voltage (V)',
+                data: readingsData.map(r => r.voltage),
+                borderColor: '#00d4ff', backgroundColor: 'rgba(0,212,255,0.1)',
+                borderWidth: 2, fill: true, tension: 0.4, pointRadius: 3,
+            },
+            {
+                label: 'Power (kW)',
+                data: readingsData.map(r => r.power),
+                borderColor: '#ff6b35', backgroundColor: 'rgba(255,107,53,0.1)',
+                borderWidth: 2, fill: true, tension: 0.4, pointRadius: 3,
+            }
+        ]
+    },
+    options: {
+        plugins: { legend: { labels: { color: '#94a3b8' } } },
+        scales: {
+            x: { ticks: { color: '#64748b' }, grid: { color: '#1e2d4a' } },
+            y: { ticks: { color: '#64748b' }, grid: { color: '#1e2d4a' } }
+        }
+    }
+});
+
+// Severity Chart
+new Chart(document.getElementById('severityChart'), {
+    type: 'doughnut',
+    data: {
+        labels: ['Low','Medium','High','Critical'],
+        datasets: [{
+            data: [severityData.low, severityData.medium, severityData.high, severityData.critical],
+            backgroundColor: ['#10b981','#f59e0b','#ff6b35','#ef4444'],
+            borderWidth: 0,
+        }]
+    },
+    options: {
+        cutout: '70%',
+        plugins: { legend: { position: 'bottom', labels: { color: '#94a3b8', padding: 12, font: { size: 11 } } } }
+    }
+});
+</script>
+{% endblock %}

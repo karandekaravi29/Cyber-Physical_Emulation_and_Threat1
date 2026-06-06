@@ -1,0 +1,162 @@
+{% extends 'base.html' %}
+{% block title %}Data Monitoring{% endblock %}
+{% block page_title %}<i class="fas fa-chart-line me-2" style="color:var(--primary)"></i>Real-Time Data Monitoring{% endblock %}
+{% block content %}
+<div class="row g-3 mb-4">
+    <div class="col-md-3"><div class="stat-card blue"><div class="stat-icon blue"><i class="fas fa-database"></i></div><div class="stat-value">{{ stats.total_readings }}</div><div class="stat-label">Total Readings</div></div></div>
+    <div class="col-md-3"><div class="stat-card orange"><div class="stat-icon orange"><i class="fas fa-exclamation-triangle"></i></div><div class="stat-value">{{ stats.anomalies }}</div><div class="stat-label">Anomalies</div></div></div>
+    <div class="col-md-3"><div class="stat-card green"><div class="stat-icon green"><i class="fas fa-circle-check"></i></div><div class="stat-value">{{ stats.online_devices }}</div><div class="stat-label">Online Devices</div></div></div>
+    <div class="col-md-3"><div class="stat-card purple"><div class="stat-icon purple"><i class="fas fa-circle-xmark"></i></div><div class="stat-value">{{ stats.offline_devices }}</div><div class="stat-label">Offline Devices</div></div></div>
+</div>
+
+{% if latest %}
+<div class="card-cyber mb-4">
+    <div class="card-header">
+        <i class="fas fa-broadcast-tower pulse" style="color:var(--success)"></i>Live Readings
+        <span class="ms-auto" style="font-size:12px;color:var(--text-muted)">Auto-refreshing every 5s</span>
+    </div>
+    <div class="glow-line"></div>
+        <canvas id="liveChart" height="100"></canvas>
+    <div class="card-body">
+        <div class="row g-3" id="live-metrics">
+            <div class="col-md-3"><div style="background:#0d1526;border:1px solid var(--border);border-radius:8px;padding:16px;text-align:center">
+                <div style="font-size:11px;color:var(--text-muted);text-transform:uppercase;letter-spacing:1px">Voltage</div>
+                <div style="font-family:'Rajdhani',sans-serif;font-size:28px;font-weight:700;color:var(--primary)" id="live-voltage">{{ latest.voltage }} V</div>
+            </div></div>
+            <div class="col-md-3"><div style="background:#0d1526;border:1px solid var(--border);border-radius:8px;padding:16px;text-align:center">
+                <div style="font-size:11px;color:var(--text-muted);text-transform:uppercase;letter-spacing:1px">Frequency</div>
+                <div style="font-family:'Rajdhani',sans-serif;font-size:28px;font-weight:700;color:var(--warning)" id="live-freq">{{ latest.frequency }} Hz</div>
+            </div></div>
+            <div class="col-md-3"><div style="background:#0d1526;border:1px solid var(--border);border-radius:8px;padding:16px;text-align:center">
+                <div style="font-size:11px;color:var(--text-muted);text-transform:uppercase;letter-spacing:1px">Power</div>
+                <div style="font-family:'Rajdhani',sans-serif;font-size:28px;font-weight:700;color:var(--secondary)" id="live-power">{{ latest.power_kw }} kW</div>
+            </div></div>
+            <div class="col-md-3"><div style="background:#0d1526;border:1px solid var(--border);border-radius:8px;padding:16px;text-align:center">
+                <div style="font-size:11px;color:var(--text-muted);text-transform:uppercase;letter-spacing:1px">Current</div>
+                <div style="font-family:'Rajdhani',sans-serif;font-size:28px;font-weight:700;color:var(--accent)" id="live-current">{{ latest.current }} A</div>
+            </div></div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+{% if user.is_staff %}
+<div class="d-flex gap-2 mb-4">
+    <a href="{% url 'data_monitoring:add_reading' %}" class="btn-cyber btn"><i class="fas fa-plus me-2"></i>Add Reading</a>
+    <a href="{% url 'data_monitoring:add_device' %}" class="btn btn-outline-cyber"><i class="fas fa-server me-2"></i>Add Device</a>
+</div>
+{% endif %}
+
+<div class="card-cyber mb-4">
+    <div class="card-header"><i class="fas fa-table" style="color:var(--primary)"></i>Sensor Readings (DNP3)</div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+        <table class="table table-cyber mb-0">
+            <thead><tr><th>Timestamp</th><th>Protocol</th><th>Voltage (V)</th><th>Current (A)</th><th>Frequency (Hz)</th><th>Power (kW)</th><th>Power Factor</th><th>Temp (°C)</th><th>Anomaly</th></tr></thead>
+            <tbody>
+            {% for r in readings %}
+            <tr>
+                <td>{{ r.timestamp|date:"d M, H:i:s" }}</td>
+                <td><span class="status-badge status-warning">{{ r.get_protocol_display }}</span></td>
+                <td>{{ r.voltage }}</td>
+                <td>{{ r.current }}</td>
+                <td>{{ r.frequency }}</td>
+                <td>{{ r.power_kw }}</td>
+                <td>{{ r.power_factor }}</td>
+                <td>{{ r.temperature_c }}</td>
+                <td><span class="status-badge {% if r.is_anomaly %}status-danger{% else %}status-active{% endif %}">{% if r.is_anomaly %}Yes{% else %}No{% endif %}</span></td>
+            </tr>
+            {% empty %}<tr><td colspan="9" class="text-center py-4" style="color:var(--text-muted)">No readings found</td></tr>{% endfor %}
+            </tbody>
+        </table>
+        </div>
+    </div>
+</div>
+
+<div class="card-cyber">
+    <div class="card-header"><i class="fas fa-server" style="color:var(--accent)"></i>Device Status</div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+        <table class="table table-cyber mb-0">
+            <thead><tr><th>Device</th><th>Type</th><th>IP Address</th><th>Status</th><th>Uptime (h)</th><th>CPU %</th><th>Memory %</th><th>Last Seen</th></tr></thead>
+            <tbody>
+            {% for d in devices %}
+            <tr>
+                <td><strong>{{ d.device_name }}</strong></td>
+                <td>{{ d.device_type }}</td>
+                <td>{{ d.ip_address }}</td>
+                <td><span class="status-badge {% if d.status == 'online' %}status-active{% elif d.status == 'offline' %}status-inactive{% elif d.status == 'warning' %}status-warning{% else %}status-danger{% endif %}">{{ d.get_status_display }}</span></td>
+                <td>{{ d.uptime_hours }}</td>
+                <td>{{ d.cpu_usage }}%</td>
+                <td>{{ d.memory_usage }}%</td>
+                <td>{{ d.last_seen|date:"d M, H:i" }}</td>
+            </tr>
+            {% empty %}<tr><td colspan="8" class="text-center py-4" style="color:var(--text-muted)">No devices registered</td></tr>{% endfor %}
+            </tbody>
+        </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+const ctx = document.getElementById('liveChart');
+let chartInstance = null;
+let labels = [], voltageData = [], freqData = [], powerData = [];
+
+function initChart() {
+    if (!ctx) return;
+    chartInstance = new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: labels,
+            datasets: [
+                { label: 'Voltage (V)', data: voltageData, borderColor: '#00d4ff', backgroundColor: 'rgba(0,212,255,0.08)', borderWidth: 2, fill: true, tension: 0.4, pointRadius: 2 },
+                { label: 'Frequency (Hz)', data: freqData, borderColor: '#f59e0b', backgroundColor: 'rgba(245,158,11,0.08)', borderWidth: 2, fill: true, tension: 0.4, pointRadius: 2 },
+                { label: 'Power (kW)', data: powerData, borderColor: '#ff6b35', backgroundColor: 'rgba(255,107,53,0.08)', borderWidth: 2, fill: true, tension: 0.4, pointRadius: 2 },
+            ]
+        },
+        options: {
+            animation: false,
+            plugins: { legend: { labels: { color: '#94a3b8', font: { family: 'Exo 2', size: 11 } } } },
+            scales: {
+                x: { ticks: { color: '#64748b', font: { size: 10 } }, grid: { color: '#1e2d4a' } },
+                y: { ticks: { color: '#64748b' }, grid: { color: '#1e2d4a' } }
+            }
+        }
+    });
+}
+
+function fetchAndUpdate() {
+    fetch("{% url 'data_monitoring:live_data' %}")
+    .then(r => r.json())
+    .then(data => {
+        if (data.readings.length === 0) return;
+        const r = data.readings[0];
+
+        const el_v = document.getElementById('live-voltage');
+        const el_f = document.getElementById('live-freq');
+        const el_p = document.getElementById('live-power');
+        const el_c = document.getElementById('live-current');
+        if (el_v) el_v.textContent = r.voltage + ' V';
+        if (el_f) el_f.textContent = r.frequency + ' Hz';
+        if (el_p) el_p.textContent = r.power_kw + ' kW';
+        if (el_c) el_c.textContent = (r.current || '—') + ' A';
+
+        labels.push(r.timestamp);
+        voltageData.push(r.voltage);
+        freqData.push(r.frequency);
+        powerData.push(r.power_kw);
+
+        if (labels.length > 15) {
+            labels.shift(); voltageData.shift(); freqData.shift(); powerData.shift();
+        }
+        if (chartInstance) chartInstance.update('none');
+    });
+}
+
+initChart();
+fetchAndUpdate();
+setInterval(fetchAndUpdate, 5000);
+</script>
+{% endblock %}

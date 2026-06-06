@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% block title %}Add Anomaly Config{% endblock %}
+{% block page_title %}<i class="fas fa-brain me-2" style="color:var(--accent)"></i>Add Anomaly Detection Config{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+<div class="col-lg-7">
+<div class="card-cyber">
+    <div class="card-header"><i class="fas fa-brain" style="color:var(--accent)"></i>Anomaly Detection Settings</div>
+    <div class="card-body">
+    <form method="post">
+        {% csrf_token %}
+        <div class="row g-3">
+            <div class="col-md-6"><label class="form-label">Config Name</label>{{ form.name }}</div>
+            <div class="col-md-6"><label class="form-label">Algorithm</label>{{ form.algorithm }}</div>
+            <div class="col-md-4"><label class="form-label">Contamination (0–0.5)</label>{{ form.contamination }}</div>
+            <div class="col-md-4"><label class="form-label">Sensitivity</label>{{ form.sensitivity }}</div>
+            <div class="col-md-4 d-flex align-items-center gap-2 mt-4">{{ form.is_active }}<label class="form-label mb-0">Active</label></div>
+        </div>
+        <div class="glow-line"></div>
+        <div class="d-flex gap-2">
+            <button type="submit" class="btn-cyber btn"><i class="fas fa-save me-2"></i>Save Config</button>
+            <a href="{% url 'security_mgmt:index' %}" class="btn btn-outline-cyber"><i class="fas fa-arrow-left me-2"></i>Cancel</a>
+        </div>
+    </form>
+    </div>
+</div>
+</div>
+</div>
+{% endblock %}
